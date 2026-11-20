@@ -35,6 +35,7 @@ import { useUIStore } from '../store/ui.store';
 import { useImageStore } from '../store/image.store';
 import { useVideoStore } from '../store/video.store';
 import { getOrCreateAnonymousIdentity } from '../lib/fingerprint';
+import { AdSlot } from '../components/ads/AdSlot';
 
 // shadcn/ui primitives
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
@@ -638,6 +639,9 @@ const Dashboard: React.FC = () => {
               </Button>
             </div>
           )}
+
+          {/* Ad Slot on Dashboard for non-Pro users */}
+          <AdSlot format="banner" placement="dashboard-top-banner" />
         </section>
 
         {/* ============================================================
@@ -1121,6 +1125,11 @@ const Dashboard: React.FC = () => {
               </Tabs>
             </div>
           </div>
+        </div>
+
+        {/* Ad Slot between Studios and Media Showcase */}
+        <div style={{ margin: '20px 0' }}>
+          <AdSlot format="banner" placement="dashboard-between-sections" />
         </div>
 
         {/* ============================================================

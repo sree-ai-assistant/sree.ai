@@ -21,6 +21,7 @@ import { ImageSidebar } from '../components/images/ImageSidebar';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import { ImageLightbox } from '../components/images/ImageLightbox';
 import { LimitModal } from '../components/modals/LimitModal';
+import { AdSlot } from '../components/ads/AdSlot';
 
 // Aspect ratio presets
 const ASPECT_RATIOS = [
@@ -876,14 +877,24 @@ const ImageGenPage: React.FC = () => {
                           <div className="relative">
                             <motion.div
                               animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
-                              style={{ width: '80px', height: '80px', border: '2px solid var(--primary)', borderRadius: '50%', borderTopColor: 'transparent' }}
+                              style={{ width: '72px', height: '72px', border: '2px solid var(--primary)', borderRadius: '50%', borderTopColor: 'transparent' }}
                             />
-                            <Wand2 size={32} className="absolute inset-0 m-auto text-primary animate-pulse" />
+                            <Wand2 size={28} className="absolute inset-0 m-auto text-primary animate-pulse" />
                           </div>
                           <div style={{ textAlign: 'center' }}>
-                            <h3 style={{ fontSize: '1.2rem', marginBottom: '4px' }}>{isGoogleImage ? 'Generating...' : 'Diffusing...'}</h3>
-                            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Crafting your masterpiece with {selectedModel?.name}</p>
+                            <h3 style={{ fontSize: '1.15rem', marginBottom: '2px' }}>{isGoogleImage ? 'Generating...' : 'Diffusing...'}</h3>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Crafting your masterpiece with {selectedModel?.name}</p>
                           </div>
+                          {/* High-value square wait-state ad shown during image diffusion/generation */}
+                          <AdSlot
+                            format="rectangle"
+                            placement="image-generating-wait"
+                            title="While your image is generating..."
+                            description="Upgrade to Pro for 70+ daily generations, FLUX Ultra & zero queues."
+                            ctaText="Upgrade to Pro"
+                            showForStarter={true}
+                            style={{ width: '100%', maxWidth: 280, maxHeight: 220, marginTop: 8 }}
+                          />
                         </motion.div>
                       ) : activeImage ? (
                         <motion.div
@@ -961,10 +972,27 @@ const ImageGenPage: React.FC = () => {
                         <motion.div
                           key="empty"
                           initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: 0.3 }}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '100%',
+                            height: '100%',
+                            padding: '16px',
+                            boxSizing: 'border-box',
+                            gap: '12px'
+                          }}
                         >
-                          <ImageIcon size={64} />
-                          <p style={{ marginTop: '16px', fontWeight: 500 }}>Your masterpiece will appear here</p>
+                          <div style={{ opacity: 0.35, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                            <ImageIcon size={44} />
+                            <p style={{ marginTop: '8px', fontWeight: 500, fontSize: '0.9rem' }}>Your masterpiece will appear here</p>
+                          </div>
+                          <AdSlot
+                            format="rectangle"
+                            placement="image-canvas-square"
+                            style={{ width: '100%', maxWidth: 280, maxHeight: 220 }}
+                          />
                         </motion.div>
                       )}
                     </AnimatePresence>

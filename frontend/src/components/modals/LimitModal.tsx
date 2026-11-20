@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Zap, Sparkles, AlertCircle, Check, ArrowRight, Lock, Clock, ShieldAlert, UserPlus, LogIn, Key } from 'lucide-react';
+import { X, Sparkles, Check, ArrowRight, Lock, Clock, ShieldAlert, UserPlus, LogIn, Key } from 'lucide-react';
 import styles from './LimitModal.module.css';
 import { useNavigate } from 'react-router-dom';
+import { AdSlot } from '../ads/AdSlot';
 
 interface LimitModalProps {
   isOpen: boolean;
@@ -399,6 +400,18 @@ export const LimitModal: React.FC<LimitModalProps> = ({
                     <span>Cooldown active for <strong>{formatTime(limitInfo.resetsIn)}</strong></span>
                   </div>
                 )}
+
+                {/* Ad Slot for blocked / rate-limited / anonymous limits */}
+                <AdSlot
+                  format="modal"
+                  placement={`limit-modal-${type}`}
+                  showForStarter={true}
+                  showForPro={true}
+                  title={type === 'abuse-restricted' ? 'Need Dedicated API or Enterprise Access?' : undefined}
+                  description={type === 'abuse-restricted' ? 'Upgrade to a dedicated Enterprise tier for priority whitelist routing, dedicated IPs, and 99.9% uptime SLA.' : undefined}
+                  ctaText={type === 'abuse-restricted' ? 'Explore Plans' : undefined}
+                  ctaUrl="/pricing"
+                />
 
                 <div className={styles.actions}>
                   {type === 'anonymous' || type === 'abuse-auth' || type === 'anonymous-upload' ? (

@@ -1,0 +1,6 @@
+# Google AdSense ads.txt for Sree AI
+# Replace pub-0000000000000000 with your actual Google AdSense Publisher ID (without "ca-")
+# Example: If your Client ID is ca-pub-1234567890123456, your entry is:
+# google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
+
+google.com, pub-2859422528584446, DIRECT, f08c47fec0942fa0

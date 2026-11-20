@@ -21,6 +21,7 @@ import styles from './VideoGenPage.module.css';
 import { VideoSidebar } from '../components/video/VideoSidebar';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import { LimitModal } from '../components/modals/LimitModal';
+import { AdSlot } from '../components/ads/AdSlot';
 
 // Models configuration — only active, non-deprecated models
 const VEO_MODELS = [
@@ -987,6 +988,15 @@ const VideoGenPage: React.FC = () => {
                             <div className={styles.genTimer}>Estimated: ~15s</div>
                           </div>
                         ))}
+                        {/* High-value square wait-state ad shown during video generation */}
+                        <AdSlot
+                          format="rectangle"
+                          placement="video-generating-wait"
+                          title="While your video is rendering..."
+                          description="Upgrade to Pro for priority GPU queueing and 4K ultra-fast renders."
+                          ctaText="Upgrade to Pro"
+                          style={{ gridColumn: '1 / -1', width: '100%', maxWidth: 300, maxHeight: 250, margin: '16px auto' }}
+                        />
                       </div>
                     ) : activeVideos.length > 0 ? (
                       <div
@@ -1000,10 +1010,28 @@ const VideoGenPage: React.FC = () => {
                         ))}
                       </div>
                     ) : (
-                      <div className={styles.emptyWorkspace}>
-                        <Video size={56} />
-                        <h3>Create a Video</h3>
-                        <p>Describe what you want to generate below</p>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '16px',
+                          width: '100%',
+                          maxWidth: '380px',
+                          margin: '0 auto'
+                        }}
+                      >
+                        <div className={styles.emptyWorkspace}>
+                          <Video size={52} />
+                          <h3>Create a Video</h3>
+                          <p>Describe what you want to generate below</p>
+                        </div>
+                        <AdSlot
+                          format="rectangle"
+                          placement="video-workspace-square"
+                          style={{ width: '100%', maxWidth: 300, maxHeight: 250 }}
+                        />
                       </div>
                     )}
                   </div>

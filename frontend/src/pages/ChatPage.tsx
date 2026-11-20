@@ -689,6 +689,13 @@ const ChatPage: React.FC = () => {
     return messages.filter(m => m.role === 'assistant' && !m.metadata?.error).length;
   }, [messages]);
 
+  const lastAssistantIndex = useMemo(() => {
+    for (let idx = messages.length - 1; idx >= 0; idx--) {
+      if (messages[idx]?.role === 'assistant' && !messages[idx]?.metadata?.error) return idx;
+    }
+    return -1;
+  }, [messages]);
+
   // Anonymous 5th-Response Sign-Up Modal
   // Shows once every 24 hours at the 5th completed assistant response of any conversation for unauthenticated users
   const [showAnonAuthModal, setShowAnonAuthModal] = useState<boolean>(false);
@@ -1718,6 +1725,7 @@ const ChatPage: React.FC = () => {
                     key={m.metadata?.optimisticId || m.id || `msg-${i}`}
                     message={m}
                     index={i}
+                    isLatestAssistantMessage={i === lastAssistantIndex && !isGenerating}
                     markdownComponents={markdownComponents}
                     filterThinkingTags={filterThinkingTags}
                     activeTtsMessageId={activeTtsMessageId}
@@ -1780,6 +1788,7 @@ const ChatPage: React.FC = () => {
                     key={streamingOptimisticIdRef.current || 'streaming-assistant'}
                     isStreaming
                     index={messages.length}
+                    isLatestAssistantMessage={true}
                     message={{
                       role: 'assistant',
                       content: `${filteredStreamingMessage} `,

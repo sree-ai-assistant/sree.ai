@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable react-hooks/preserve-manual-memoization */
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bot, User, AlertCircle, RefreshCw, Copy, Check, Volume2, VolumeX, Play, Pause, Loader2, Bug, Brain, Wrench, ChevronDown, ChevronRight, Globe, Code2, Clock, Terminal, Download, FileText, FileCode } from 'lucide-react';
+import { Bot, AlertCircle, RefreshCw, Copy, Check, Volume2, Play, Pause, Loader2, Bug, ChevronDown, ChevronRight, Terminal, Download, FileText, FileCode } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import styles from '../../pages/ChatPage.module.css';
@@ -14,6 +16,7 @@ import { extractThinkingContent as extractThinking, filterThinkingTags as defaul
 import { exportDocument, type ExportFormat } from '../../utils/documentExportService';
 import { splitPresentationContent, cleanFallbackTitle } from '../../utils/pptxExporter';
 import { SlideDeckPreview } from './SlideDeckPreview';
+import { AdSlot } from '../ads/AdSlot';
 
 interface ChatMessageProps {
   message: any;
@@ -28,6 +31,7 @@ interface ChatMessageProps {
   ttsStatus?: 'idle' | 'preparing' | 'playing' | 'paused';
   onPlayTts?: (messageId: string, text: string) => void;
   onStopTts?: () => void;
+  isLatestAssistantMessage?: boolean;
 }
 
 /** Format tool name for display */
@@ -43,22 +47,6 @@ const formatToolName = (type: string): string => {
   }
 };
 
-/** Get icon for tool type */
-const getToolIcon = (type: string) => {
-  switch (type) {
-    case 'browser_search':
-    case 'browser.search':
-    case 'web_search':
-    case 'visit_website':
-    case 'browser.open':
-      return <Globe size={13} />;
-    case 'code_interpreter':
-      return <Code2 size={13} />;
-    default:
-      return <Wrench size={13} />;
-  }
-};
-
 export const ChatMessageComponent: React.FC<ChatMessageProps> = ({
   message: m,
   index: i,
@@ -71,14 +59,14 @@ export const ChatMessageComponent: React.FC<ChatMessageProps> = ({
   activeTtsMessageId,
   ttsStatus,
   onPlayTts,
-  onStopTts
+  isLatestAssistantMessage,
 }) => {
   const navigate = useNavigate();
   const { messages, activeConversation } = useChatStore();
   const { user } = useAuthStore();
   const [userAvatarError, setUserAvatarError] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [reasoningOpen, setReasoningOpen] = useState(false);
+  const [userReasoningExpanded, setUserReasoningExpanded] = useState<boolean | null>(null);
   const [expandedTools, setExpandedTools] = useState<Set<number | string>>(new Set());
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -190,14 +178,10 @@ export const ChatMessageComponent: React.FC<ChatMessageProps> = ({
   // Final saved duration fallback if stream ended
   const savedDuration = m.metadata?.durationSeconds || elapsedSeconds;
 
-  // Auto-expand/collapse reasoning
-  useEffect(() => {
-    if (isStreaming && hasReasoningBlock) {
-      setReasoningOpen(true);
-    } else if (!isStreaming) {
-      setReasoningOpen(false);
-    }
-  }, [isStreaming, hasReasoningBlock ? true : false]);
+  // Auto-expand reasoning during active streaming, or preserve explicit user toggle
+  const reasoningOpen = userReasoningExpanded !== null
+    ? userReasoningExpanded
+    : Boolean(isStreaming && hasReasoningBlock);
 
   const formatTimer = (seconds: number) => {
     if (seconds < 60) return `${seconds}s`;
@@ -297,6 +281,37 @@ export const ChatMessageComponent: React.FC<ChatMessageProps> = ({
   // If text is empty or is merely a placeholder dot with attachments, suppress rendering markdown
   const shouldRenderMarkdown = trimmedContent !== '' && !(allAttachments.length > 0 && (trimmedContent === '.' || trimmedContent === '...'));
 
+  // Whether the message is actively in the "thinking" / reasoning phase
+  const isThinking = Boolean(
+    isStreaming && (
+      (!m.content || !m.content.trim()) ||
+      Boolean(hasReasoningBlock && (!trimmedContent || trimmedContent.length === 0 || reasoningOpen)) ||
+      streamingStatus?.toLowerCase().includes('think')
+    )
+  );
+
+  const isPro = user?.plan_type === 'pro';
+
+  // Ad display logic:
+  // - Pro: ONLY show ad when the AI is thinking (disappears during streaming and completed response)
+  // - Anonymous / Free / Starter:
+  //   - Show when thinking
+  //   - Continue showing while streaming
+  //   - Stay mounted under Read/Copy/Export on the latest assistant message
+  const shouldShowChatAd = useMemo(() => {
+    if (m.role !== 'assistant' || m.metadata?.error) return false;
+
+    if (isPro) {
+      return isThinking;
+    }
+
+    if (isStreaming) {
+      return true;
+    }
+
+    return Boolean(isLatestAssistantMessage);
+  }, [m.role, m.metadata?.error, isPro, isThinking, isStreaming, isLatestAssistantMessage]);
+
   const handleCopy = async () => {
     try {
       const textToCopy = shouldRenderMarkdown
@@ -329,14 +344,15 @@ export const ChatMessageComponent: React.FC<ChatMessageProps> = ({
           />
         )}
       </div>
-      <div className={`${styles.bubble} ${m.role === 'assistant' ? styles.ai : styles.user} ${m.metadata?.error ? styles.error : ''} ${isStreaming ? styles.streaming : ''}`}>
-        <div
-          className={styles.markdown}
-          style={m.metadata?.mode === 'voice' ? { fontStyle: 'italic' } : {}}
-        >
-          {isStreaming && (!m.content || !m.content.trim()) && !hasReasoningBlock ? (
-            <ThinkingAnimation status={streamingStatus} isVideo={isProcessingVideo} />
-          ) : (
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+        <div className={`${styles.bubble} ${m.role === 'assistant' ? styles.ai : styles.user} ${m.metadata?.error ? styles.error : ''} ${isStreaming ? styles.streaming : ''}`}>
+          <div
+            className={styles.markdown}
+            style={m.metadata?.mode === 'voice' ? { fontStyle: 'italic' } : {}}
+          >
+            {isStreaming && (!m.content || !m.content.trim()) && !hasReasoningBlock ? (
+              <ThinkingAnimation status={streamingStatus} isVideo={isProcessingVideo} />
+            ) : (
             <>
               {allAttachments && allAttachments.length > 0 && (
                 <MessageAttachment attachments={allAttachments} hasText={shouldRenderMarkdown} />
@@ -347,7 +363,7 @@ export const ChatMessageComponent: React.FC<ChatMessageProps> = ({
                 <div className={styles.reasoningSection}>
                   <button
                     className={styles.collapsibleHeader}
-                    onClick={() => setReasoningOpen(!reasoningOpen)}
+                    onClick={() => setUserReasoningExpanded(!reasoningOpen)}
                     style={{ paddingLeft: 0, paddingBottom: 4 }}
                   >
                     <span className={styles.collapsibleLabel} style={{ fontWeight: 400, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
@@ -627,6 +643,18 @@ export const ChatMessageComponent: React.FC<ChatMessageProps> = ({
           )}
         </div>
       </div>
+
+      {/* ─── Ad Placement: DIRECTLY UNDER .bubble (UNDER the square rotater & UNDER Read/Copy/Export) ─── */}
+      {m.role === 'assistant' && shouldShowChatAd && (
+        <AdSlot
+          format="chat-response"
+          placement={isStreaming ? (isThinking ? "chat-response-thinking" : "chat-response-streaming") : "chat-response-actions"}
+          isThinking={isThinking}
+          isStreaming={isStreaming}
+          style={{ marginTop: 8, width: '100%', maxWidth: 740 }}
+        />
+      )}
+    </div>
       {m.role === 'user' && !isStreaming && (
         <button
           className={styles.userCopyButton}
@@ -650,6 +678,7 @@ export const ChatMessage = React.memo(ChatMessageComponent, (prevProps, nextProp
     prevProps.streamingStatus === nextProps.streamingStatus &&
     prevProps.isProcessingVideo === nextProps.isProcessingVideo &&
     prevProps.activeTtsMessageId === nextProps.activeTtsMessageId &&
-    prevProps.ttsStatus === nextProps.ttsStatus
+    prevProps.ttsStatus === nextProps.ttsStatus &&
+    prevProps.isLatestAssistantMessage === nextProps.isLatestAssistantMessage
   );
 });
