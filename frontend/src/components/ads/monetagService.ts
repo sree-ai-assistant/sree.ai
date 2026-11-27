@@ -42,10 +42,32 @@ export function isLocalhostEnv(): boolean {
 }
 
 /**
+ * Determines whether Monetag ads should be served in the current environment.
+ * - In Production (sreeai.qzz.io / app.sreeai.qzz.io): Always true (subject to Pro user check)
+ * - In Development (localhost): Only true if VITE_ENABLE_MONETAG_IN_DEV === 'true'
+ */
+export function shouldServeMonetagAds(): boolean {
+  if (typeof window === 'undefined') return false;
+
+  const isLocal = isLocalhostEnv();
+  if (isLocal) {
+    const isDevAllowed = import.meta.env.VITE_ENABLE_MONETAG_IN_DEV === 'true';
+    return isDevAllowed;
+  }
+
+  return true;
+}
+
+/**
  * Injects a verified Monetag script into the DOM
  */
 export function injectMonetagScript(zoneId: string, scriptUrl: string): HTMLScriptElement | null {
   if (typeof document === 'undefined') return null;
+
+  // Environment policy check: suppress on localhost unless VITE_ENABLE_MONETAG_IN_DEV=true
+  if (!shouldServeMonetagAds()) {
+    return null;
+  }
 
   // Origin verification
   const isAllowedOrigin = ALLOWED_MONETAG_ORIGINS.some((origin) => scriptUrl.startsWith(origin));

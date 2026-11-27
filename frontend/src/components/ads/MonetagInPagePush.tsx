@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/auth.store';
-import { MONETAG_ZONES, injectMonetagScript, purgeMonetagAds } from './monetagService';
+import { MONETAG_ZONES, injectMonetagScript, purgeMonetagAds, shouldServeMonetagAds, isLocalhostEnv } from './monetagService';
 import styles from './MonetagInPagePush.module.css';
 import { Sparkles } from 'lucide-react';
 
@@ -27,6 +27,14 @@ export const MonetagInPagePush: React.FC = () => {
     // Pro users are 100% exempt from ads
     if (isPro) {
       purgeMonetagAds();
+      return;
+    }
+
+    // Check development environment entitlement (VITE_ENABLE_MONETAG_IN_DEV)
+    if (!shouldServeMonetagAds()) {
+      if (isLocalhostEnv()) {
+        console.info('[Monetag] In-Page Push disabled on localhost. Set VITE_ENABLE_MONETAG_IN_DEV=true in .env to test.');
+      }
       return;
     }
 
