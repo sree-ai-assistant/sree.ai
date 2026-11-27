@@ -31,6 +31,7 @@ import { UpgradeModal } from './components/shared/UpgradeModal';
 import { LimitExceededModal } from './components/shared/LimitExceededModal';
 import { DownloadLimitModal } from './components/shared/DownloadLimitModal';
 import { UploadAgreementModal } from './components/shared/UploadAgreementModal';
+import { MonetagInPagePush, MonetagVignetteBanner } from './components/ads';
 
 import { useUIStore } from './store/ui.store';
 
@@ -71,6 +72,8 @@ function App() {
       <LimitExceededModal />
       <DownloadLimitModal />
       <UploadAgreementModal />
+      <MonetagInPagePush />
+      <MonetagVignetteBanner />
       <Routes>
         {/* Auth Routes */}
         <Route path="/login" element={<LoginPage />} />

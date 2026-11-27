@@ -1,0 +1,57 @@
+/* "Go Ad-Free" Button Attached Directly With Active Monetag In-Page Push Ad */
+.attachedAdFreeContainer {
+  position: fixed;
+  bottom: 125px; /* Sits right at the top edge of Monetag's bottom-right push banner */
+  right: 24px;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.attachedAdFreeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(18, 18, 24, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 10px rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.attachedAdFreeBtn:hover {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #f59e0b;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+}
+
+/* Mobile Responsiveness — Stays directly above mobile In-Page Push banner */
+@media (max-width: 768px) {
+  .attachedAdFreeContainer {
+    bottom: 195px;
+    right: 14px;
+  }
+}

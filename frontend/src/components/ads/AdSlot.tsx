@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/auth.store';
 import styles from './AdSlot.module.css';
+import { Sparkles } from 'lucide-react';
 
 export type AdFormat = 'banner' | 'rectangle' | 'native' | 'modal' | 'video-wait' | 'chat-response';
 
@@ -85,6 +87,7 @@ export const AdSlot: React.FC<AdSlotProps> = ({
   style,
   onDismiss,
 }) => {
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const adRef = useRef<HTMLDivElement>(null);
   const [isFilled, setIsFilled] = useState(false);
@@ -251,9 +254,15 @@ export const AdSlot: React.FC<AdSlotProps> = ({
               </span>
             )}
           </div>
-          <a href="/pricing" className={styles.removeAdsLink}>
-            Remove ads with Pro
-          </a>
+          <button
+            type="button"
+            className={styles.goAdFreeBtn}
+            onClick={() => navigate('/pricing')}
+            title="Go to pricing page to remove ads"
+          >
+            <Sparkles size={11} />
+            <span>Go Ad-Free</span>
+          </button>
           {onDismiss && (
             <button
               type="button"
