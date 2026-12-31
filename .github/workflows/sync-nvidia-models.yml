@@ -1,0 +1,56 @@
+name: Weekly NVIDIA Model Sync
+
+on:
+  schedule:
+    # Runs every Sunday at 03:00 UTC (08:30 IST)
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview models without inserting into ai_models'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-nvidia-models
+  cancel-in-progress: false
+
+jobs:
+  sync-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Shared & Backend
+        run: |
+          npm run shared:build
+          npm run build -w backend
+
+      - name: Run NVIDIA Model Auto-Sync
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+          TRIGGER_SOURCE: ${{ github.event_name == 'schedule' && 'github_actions' || 'manual' }}
+          CHAT_PROBE_TIMEOUT_MS: '900000'
+          CAPABILITY_PROBE_TIMEOUT_MS: '120000'
+          PROBE_CONCURRENCY: '5'
+          MAX_INSERTS_PER_RUN: '25'
+        run: npm run sync:nvidia -w backend

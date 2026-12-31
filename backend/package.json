@@ -7,6 +7,7 @@
     "dev": "ts-node-dev --respawn --transpile-only --ignore-diagnostics 5107 src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "sync:nvidia": "node dist/scripts/syncNvidiaModels.js",
     "test": "vitest run",
     "benchmark": "ts-node src/scratch/rateLimitBenchmark.ts"
   },
