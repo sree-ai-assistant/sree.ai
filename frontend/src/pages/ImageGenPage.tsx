@@ -22,6 +22,7 @@ import { ConfirmModal } from '../components/shared/ConfirmModal';
 import { ImageLightbox } from '../components/images/ImageLightbox';
 import { LimitModal } from '../components/modals/LimitModal';
 import { AdSlot } from '../components/ads/AdSlot';
+import { useAdSenseLayoutGuard } from '../components/ads/useAdSenseLayoutGuard';
 
 // Aspect ratio presets
 const ASPECT_RATIOS = [
@@ -126,6 +127,10 @@ const ImageGenPage: React.FC = () => {
   const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
 
   const promptRef = useRef<HTMLTextAreaElement>(null);
+  const studioContainerRef = useRef<HTMLDivElement>(null);
+  const studioMainRef = useRef<HTMLElement>(null);
+  const studioViewportRef = useRef<HTMLDivElement>(null);
+  useAdSenseLayoutGuard(studioContainerRef, studioMainRef, studioViewportRef);
 
   const canAccess = useCallback((tier: string) => {
     const userTier = (user?.plan_type || 'free').toLowerCase();
@@ -361,7 +366,7 @@ const ImageGenPage: React.FC = () => {
         />
       )}
     >
-      <div className={styles.container}>
+      <div ref={studioContainerRef} className={styles.container}>
         <AnimatePresence mode="popLayout">
           {activeTab === 'generate' && (
             <motion.aside
@@ -809,7 +814,7 @@ const ImageGenPage: React.FC = () => {
           />
         )}
 
-        <motion.main layout className={styles.main}>
+        <motion.main ref={studioMainRef} layout className={styles.main}>
           <div className={styles.headerContainer}>
             <div className={styles.tabHeader} style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', gap: '24px' }}>
@@ -840,7 +845,7 @@ const ImageGenPage: React.FC = () => {
             </div>
           </div>
 
-          <div className={styles.viewport}>
+          <div ref={studioViewportRef} className={styles.viewport}>
             <AnimatePresence mode="wait">
               {activeTab === 'generate' ? (
                 <motion.div

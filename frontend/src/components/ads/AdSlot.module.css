@@ -11,6 +11,7 @@
 /* While waiting for AdSense to fill, collapse and hide completely so no empty box is shown */
 .adContainer.pending {
   height: 0 !important;
+  max-height: 0 !important;
   min-height: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -20,11 +21,14 @@
   overflow: hidden !important;
   visibility: hidden !important;
   opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .pending .insTag {
   min-height: 0 !important;
   height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
 }
 
 /* If Google flags the slot as unfilled, completely collapse it from DOM flow */

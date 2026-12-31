@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/auth.store';
 import styles from './AdSlot.module.css';
 import { Sparkles } from 'lucide-react';
+import { useAdSenseLayoutGuard } from './useAdSenseLayoutGuard';
 
 export type AdFormat = 'banner' | 'rectangle' | 'native' | 'modal' | 'video-wait' | 'chat-response';
 
@@ -124,9 +125,42 @@ export const AdSlot: React.FC<AdSlotProps> = ({
   const safeClientId = /^[a-zA-Z0-9_-]+$/.test(clientId) ? clientId : ADSENSE_PUB_CLIENT;
   const safeSlotId = /^[0-9]+$/.test(activeSlotId) ? activeSlotId : defaultSlotId;
 
+  // ─── TIER & ENV ELIGIBILITY (Computed before hooks so effects short-circuit cleanly) ───
+  // Rule for Chat Response Ads:
+  // - For Pro: ONLY show ads when the AI is thinking! (disappears during streaming and completed response)
+  // - For Anonymous, Free, Starter: show when thinking -> continue streaming -> stay under Read/Copy/Export
+  let isAllowedForTier = true;
+  if (format === 'chat-response') {
+    if (isPro && !isThinking) {
+      isAllowedForTier = false;
+    }
+  } else {
+    const allowPro = showForPro ?? false;
+    const allowStarter = showForStarter ?? (format === 'modal');
+    if (isPro && !allowPro) {
+      isAllowedForTier = false;
+    } else if (isStarter && !allowStarter) {
+      isAllowedForTier = false;
+    }
+  }
+
+  // Google AdSense does not serve ads on localhost or local loopback IPs
+  const isLocalhost = typeof window !== 'undefined' && (
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname.startsWith('192.168.') ||
+    window.location.hostname.endsWith('.local')
+  );
+
+  const shouldMountAd = Boolean(safeClientId) && isAllowedForTier && !isLocalhost && !isUnfilled;
+
+  // Keep the pending wrapper collapsed even if AdSense injects inline height/max-height before filling
+  useAdSenseLayoutGuard(adRef, undefined, undefined, shouldMountAd && !isFilled);
+
   // Dynamically load Google AdSense script, push unit, and detect when ads fill vs remain unfilled
   useEffect(() => {
-    if (!safeClientId || typeof window === 'undefined') return;
+    if (!shouldMountAd || typeof window === 'undefined') return;
+    let cancelled = false;
 
     if (!document.querySelector('script[src*="pagead2.googlesyndication.com"]')) {
       const script = document.createElement('script');
@@ -139,37 +173,47 @@ export const AdSlot: React.FC<AdSlotProps> = ({
     const insElement = adRef.current?.querySelector('ins.adsbygoogle');
     if (!insElement) return;
 
-    if (!insElement.getAttribute('data-adsbygoogle-status')) {
-      try {
-        const adsbygoogle = (window as unknown as { adsbygoogle?: unknown[] }).adsbygoogle || [];
-        adsbygoogle.push({});
-      } catch {
-        // Ads blocked or script failed - do not show anything
-        setIsUnfilled(true);
-        return;
-      }
-    }
-
-    // Helper to evaluate whether an ad filled or was rejected by Google
+    // Only reveal when AdSense explicitly marks data-ad-status="filled".
+    // Do NOT treat a bare <iframe> as filled (AdSense inserts an empty measuring iframe first).
     const checkStatus = () => {
+      if (cancelled) return true;
       const status = insElement.getAttribute('data-ad-status');
-      const hasIframe = Boolean(insElement.querySelector('iframe'));
-      if (status === 'filled' || hasIframe) {
-        setIsFilled(true);
-        setIsUnfilled(false);
-        return true;
-      }
-      if (status === 'unfilled') {
+      if (status === 'unfilled' || status === 'unfill-optimized') {
         setIsUnfilled(true);
         setIsFilled(false);
+        return true;
+      }
+      if (status === 'filled') {
+        setIsFilled(true);
+        setIsUnfilled(false);
         return true;
       }
       return false;
     };
 
-    if (checkStatus()) return;
+    if (!insElement.getAttribute('data-adsbygoogle-status')) {
+      try {
+        const win = window as unknown as { adsbygoogle?: unknown[] };
+        if (!Array.isArray(win.adsbygoogle)) {
+          win.adsbygoogle = [];
+        }
+        win.adsbygoogle.push({});
+      } catch {
+        queueMicrotask(() => {
+          if (!cancelled) setIsUnfilled(true);
+        });
+        return () => {
+          cancelled = true;
+        };
+      }
+    }
 
-    // Observe AdSense DOM mutations (iframe injection & data-ad-status attribute changes)
+    if (checkStatus()) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const observer = new MutationObserver(() => {
       if (checkStatus()) {
         observer.disconnect();
@@ -179,56 +223,25 @@ export const AdSlot: React.FC<AdSlotProps> = ({
     observer.observe(insElement, {
       attributes: true,
       attributeFilter: ['data-ad-status'],
-      childList: true,
-      subtree: true,
     });
 
-    // Safety timeout: If after 2.5s no ad has filled (e.g. localhost, no inventory, or ad blocker), collapse completely
+    // Safety timeout: collapse if no ad fills within 4s (no inventory or ad blocker)
     const timer = setTimeout(() => {
       observer.disconnect();
-      if (!checkStatus()) {
+      if (!checkStatus() && !cancelled) {
         setIsUnfilled(true);
       }
-    }, 2500);
+    }, 4000);
 
     return () => {
+      cancelled = true;
       observer.disconnect();
       clearTimeout(timer);
     };
-  }, [clientId, activeSlotId, placement]);
+  }, [shouldMountAd, safeClientId, safeSlotId]);
 
-  // ─── TIER LOGIC (Safe early returns after all React Hooks) ─────────────────
-  // Rule for Chat Response Ads:
-  // - For Pro: ONLY show ads when the AI is thinking! (disappears during streaming and completed response)
-  // - For Anonymous, Free, Starter: show when thinking -> continue streaming -> stay under Read/Copy/Export
-  if (format === 'chat-response') {
-    if (isPro && !isThinking) {
-      return null;
-    }
-  } else {
-    // Standard ad slots (modals, dashboard, sidebars):
-    // Pro never sees ads unless explicitly enabled for high-value modals / slots
-    const allowPro = showForPro ?? false;
-    if (isPro && !allowPro) {
-      return null;
-    }
-    // Starter sees ads if explicitly enabled or in modal format
-    const allowStarter = showForStarter ?? (format === 'modal');
-    if (isStarter && !allowStarter) {
-      return null;
-    }
-  }
-
-  // Google AdSense does not serve ads on localhost or local loopback IPs
-  const isLocalhost = typeof window !== 'undefined' && (
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.hostname.startsWith('192.168.') ||
-    window.location.hostname.endsWith('.local')
-  );
-
-  // If on localhost or if there are no ads (unfilled, blocked, or unavailable), DO NOT show anything
-  if (isLocalhost || isUnfilled) {
+  // If tier-ineligible, localhost, or unfilled, DO NOT render anything
+  if (!shouldMountAd) {
     return null;
   }
 
@@ -279,11 +292,11 @@ export const AdSlot: React.FC<AdSlotProps> = ({
       {/* Real Original Google AdSense Unit */}
       <ins
         className={`adsbygoogle ${styles.insTag}`}
-        style={{ display: 'block' }}
+        style={{ display: 'block', width: '100%' }}
         data-ad-client={safeClientId}
         data-ad-slot={safeSlotId}
         data-ad-format={format === 'rectangle' ? 'rectangle' : 'auto'}
-        data-full-width-responsive="true"
+        data-full-width-responsive="false"
       />
     </div>
   );

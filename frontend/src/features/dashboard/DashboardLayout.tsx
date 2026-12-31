@@ -3,6 +3,7 @@ import { Navbar } from '../../components/layout/Navbar';
 import { Sidebar } from '../../components/layout/Sidebar';
 import styles from './DashboardLayout.module.css';
 import { useUIStore } from '../../store/ui.store';
+import { useAdSenseLayoutGuard } from '../../components/ads/useAdSenseLayoutGuard';
 
 export const DashboardLayout: React.FC<{ 
   children: React.ReactNode; 
@@ -13,6 +14,12 @@ export const DashboardLayout: React.FC<{
   noSidebar?: boolean;
 }> = ({ children, sidebar, defaultCollapsed, isCollapsed, setIsCollapsed, noSidebar }) => {
   const { sidebarCollapsed, setSidebarCollapsed } = useUIStore();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const layoutBodyRef = React.useRef<HTMLDivElement>(null);
+  const mainContentRef = React.useRef<HTMLElement>(null);
+
+  // Prevent Google AdSense from injecting `height: auto !important` onto shell containers
+  useAdSenseLayoutGuard(containerRef, layoutBodyRef, mainContentRef);
   
   // Use prop if provided, otherwise use global store state
   const collapsed = isCollapsed !== undefined ? isCollapsed : sidebarCollapsed;
@@ -116,12 +123,12 @@ export const DashboardLayout: React.FC<{
   };
 
   return (
-    <div className={styles.container}>
+    <div ref={containerRef} className={styles.container}>
       <div className="aurora-bg" />
       
       <Navbar />
       
-      <div className={styles.layoutBody}>
+      <div ref={layoutBodyRef} className={styles.layoutBody}>
         {!noSidebar && renderSidebar()}
         
         {!noSidebar && !collapsed && (
@@ -131,7 +138,7 @@ export const DashboardLayout: React.FC<{
           />
         )}
         
-        <main className={`${styles.mainContent} ${noSidebar ? styles.noSidebar : collapsed ? styles.collapsed : ''}`}>
+        <main ref={mainContentRef} className={`${styles.mainContent} ${noSidebar ? styles.noSidebar : collapsed ? styles.collapsed : ''}`}>
           {children}
         </main>
       </div>

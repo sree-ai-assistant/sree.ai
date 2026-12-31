@@ -24,6 +24,7 @@ import { LimitModal } from '../components/modals/LimitModal';
 import { AnonAuthModal } from '../components/modals/AnonAuthModal';
 import { aiService } from '../lib/api';
 import { filterThinkingTags as filterThinkingTagsUtil, extractThinkingContent } from '../utils/thinkingFilter';
+import { useAdSenseLayoutGuard } from '../components/ads/useAdSenseLayoutGuard';
 
 const cleanTextForTTS = (text: string) => {
   let processed = filterThinkingTagsUtil(text, false);
@@ -761,7 +762,11 @@ const ChatPage: React.FC = () => {
   const [streamingExecutedTools, setStreamingExecutedTools] = useState<any[]>([]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Prevent Google AdSense from injecting `height: auto !important` / `overflow: visible` on chat shell
+  useAdSenseLayoutGuard(chatContainerRef, scrollContainerRef);
   const abortControllerRef = useRef<AbortController | null>(null);
   const typewriterIntervalRef = useRef<number | null>(null);
   const streamingIdRef = useRef<string | null>(null);
@@ -1654,7 +1659,7 @@ const ChatPage: React.FC = () => {
       setIsCollapsed={setSidebarCollapsed}
     >
       <>
-        <div className={styles.container}>
+        <div ref={chatContainerRef} className={styles.container}>
           <DragDropOverlay isVisible={isDraggingOver} />
 
           <div className={styles.header}>

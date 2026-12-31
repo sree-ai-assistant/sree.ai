@@ -22,6 +22,7 @@ import { VideoSidebar } from '../components/video/VideoSidebar';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import { LimitModal } from '../components/modals/LimitModal';
 import { AdSlot } from '../components/ads/AdSlot';
+import { useAdSenseLayoutGuard } from '../components/ads/useAdSenseLayoutGuard';
 
 // Models configuration — only active, non-deprecated models
 const VEO_MODELS = [
@@ -411,6 +412,10 @@ const VideoGenPage: React.FC = () => {
   const progressiveIntervalRef = useRef<any>(null);
   const isCancelledRef = useRef<boolean>(false);
   const sttAbortControllerRef = useRef<AbortController | null>(null);
+  const studioContainerRef = useRef<HTMLDivElement>(null);
+  const studioMainRef = useRef<HTMLDivElement>(null);
+  const studioViewportRef = useRef<HTMLDivElement>(null);
+  useAdSenseLayoutGuard(studioContainerRef, studioMainRef, studioViewportRef);
 
   // Gate check: Free plan users cannot generate videos (minimum Starter requirement)
   const isFreePlan = !user || user.plan_type === 'free' || !user.plan_type;
@@ -895,11 +900,11 @@ const VideoGenPage: React.FC = () => {
         />
       )}
     >
-      <div className={styles.container}>
+      <div ref={studioContainerRef} className={styles.container}>
         <div className={styles.glowBlobLeft} />
         <div className={styles.glowBlobRight} />
 
-        <div className={styles.main}>
+        <div ref={studioMainRef} className={styles.main}>
           {/* BYOK-only video generation banner */}
           <AnimatePresence>
             {showByokBanner && !byokBannerDismissed && (
@@ -953,7 +958,7 @@ const VideoGenPage: React.FC = () => {
             </div>
           </div>
 
-          <div className={styles.viewport}>
+          <div ref={studioViewportRef} className={styles.viewport}>
             <AnimatePresence mode="wait">
               {activeTab === 'generate' ? (
                 <motion.div

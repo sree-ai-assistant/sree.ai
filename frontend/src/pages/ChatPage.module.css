@@ -1,7 +1,9 @@
 .container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 65px);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
   max-width: 900px;
   margin: 0 auto;
   position: relative;
@@ -15,6 +17,7 @@
   z-index: 10;
   position: relative;
   background: transparent;
+  flex-shrink: 0;
 }
 
 .messagesList {
