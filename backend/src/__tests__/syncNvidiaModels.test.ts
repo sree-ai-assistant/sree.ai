@@ -152,6 +152,23 @@ describe('syncNvidiaModels pure helpers', () => {
     expect(meta.sources['is_vision_hint']).toBe('ngc_labels');
   });
 
+  it('ignores max_output values equal to context_window and prefers OpenRouter distinct limit', () => {
+    const registries = makeEmptyRegistries();
+    registries.modelsDevNvidiaByNorm.set('qwen435ba3b', {
+      provider: 'nvidia',
+      id: 'qwen/qwen4-35b-a3b',
+      limit: { context: 1048576, output: 1048576 },
+    });
+    registries.openRouterByNorm.set('qwen435ba3b', {
+      id: 'qwen/qwen4-35b-a3b',
+      context_length: 1048576,
+      top_provider: { max_completion_tokens: 65536 },
+    });
+    const meta = resolveModelMetadata({ id: 'qwen/qwen4-35b-a3b', context_window: 1048576 }, registries);
+    expect(meta.maxTokens).toBe(65536);
+    expect(meta.sources['max_tokens']).toBe('openrouter');
+  });
+
   it('extracts context window, descriptions, max_tokens error, and image limits', () => {
     expect(extractContextFromText('Supports context length up to 256k tokens.')).toBe(262144);
     expect(extractContextFromText('Context Length** | Up to 1M')).toBe(1048576);
@@ -218,7 +235,28 @@ describe('syncNvidiaModels pure helpers', () => {
       expect(built.row.is_video).toBe(false);
       expect(built.row.is_fast).toBe(true);
       expect(built.row.img_no_can_process).toBe(DEFAULT_NVIDIA_VISION_IMG_LIMIT);
-      expect(built.row.max_tokens).toBe(131072);
+      expect(built.row.max_tokens).toBe(32768);
+    }
+
+    const smallCtx = buildAiModelRow({
+      modelId: 'org/small-ctx',
+      metadata: {
+        name: 'Small Ctx',
+        description: 'Compact model with an 8K context window.',
+        contextWindow: 8192,
+        maxTokens: 4096,
+        isVisionHint: false,
+        imgLimitHint: null,
+        sources: {},
+      },
+      chatProbe: { ok: true, status: 200, latencyMs: 400 },
+      isVision: false,
+      imgLimit: null,
+    });
+    expect('row' in smallCtx).toBe(true);
+    if ('row' in smallCtx) {
+      // Capped to 25% of 8192 so 75% stays reserved for prompts/history
+      expect(smallCtx.row.max_tokens).toBe(2048);
     }
   });
 

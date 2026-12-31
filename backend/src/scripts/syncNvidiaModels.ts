@@ -23,6 +23,8 @@ export const DEFAULT_REGISTRY_TIMEOUT_MS = 60 * 1000; // 60 seconds
 export const DEFAULT_PROBE_CONCURRENCY = 5;
 export const DEFAULT_MAX_INSERTS_PER_RUN = 25;
 export const DEFAULT_MAX_TOKENS = 4096;
+export const DEFAULT_MAX_OUTPUT_TOKENS_CAP = 32768; // Safe output reservation cap (leaves context for prompts/history)
+export const MAX_OUTPUT_CONTEXT_RATIO = 0.25; // Never reserve more than 25% of context_window for output
 export const DEFAULT_NVIDIA_VISION_IMG_LIMIT = 1;
 export const FAST_LATENCY_THRESHOLD_MS = 2000;
 
@@ -478,25 +480,22 @@ export function resolveModelMetadata(
     sources['context_window'] = 'ngc_model_card';
   }
 
-  // max_tokens waterfall
-  let maxTokens: number | null = null;
-  const orOut = openRouter?.top_provider?.max_completion_tokens;
-  const llOut = liteLlmMatch?.entry.max_output_tokens;
-  if (typeof mdNvidia?.limit?.output === 'number' && mdNvidia.limit.output > 0) {
-    maxTokens = mdNvidia.limit.output;
-    sources['max_tokens'] = 'models.dev:nvidia';
-  } else if (typeof llOut === 'number' && llOut > 0) {
-    maxTokens = llOut;
-    sources['max_tokens'] = `litellm:${liteLlmMatch?.key ?? 'unknown'}`;
-  } else if (typeof orOut === 'number' && orOut > 0) {
-    maxTokens = orOut;
-    sources['max_tokens'] = 'openrouter';
-  } else if (typeof mdOther?.limit?.output === 'number' && mdOther.limit.output > 0) {
-    maxTokens = mdOther.limit.output;
-    sources['max_tokens'] = `models.dev:${mdOther.provider}`;
-  } else {
-    maxTokens = DEFAULT_MAX_TOKENS;
-    sources['max_tokens'] = 'default';
+  // max_tokens waterfall: ignore bogus values >= contextWindow (some registries echo the full context window)
+  // and prefer OpenRouter's distinct max_completion_tokens over LiteLLM's often-echoed max_output_tokens.
+  const outCandidates: Array<{ value: unknown; source: string }> = [
+    { value: mdNvidia?.limit?.output, source: 'models.dev:nvidia' },
+    { value: openRouter?.top_provider?.max_completion_tokens, source: 'openrouter' },
+    { value: liteLlmMatch?.entry.max_output_tokens, source: `litellm:${liteLlmMatch?.key ?? 'unknown'}` },
+    { value: mdOther?.limit?.output, source: `models.dev:${mdOther?.provider ?? 'other'}` },
+  ];
+  let maxTokens: number = DEFAULT_MAX_TOKENS;
+  sources['max_tokens'] = 'default';
+  for (const cand of outCandidates) {
+    if (typeof cand.value !== 'number' || cand.value <= 0) continue;
+    if (contextWindow && cand.value >= contextWindow) continue;
+    maxTokens = cand.value;
+    sources['max_tokens'] = cand.source;
+    break;
   }
 
   // is_vision metadata hint (live 1x1 PNG probe overrides when definitive).
@@ -561,7 +560,10 @@ export function buildAiModelRow(params: {
   if (missing.length > 0) return { missing };
 
   const contextWindow = metadata.contextWindow as number;
-  const maxTokens = Math.min(metadata.maxTokens as number, contextWindow);
+  // ai.service.ts sends ai_models.max_tokens as the per-request output reservation, so cap it safely
+  // (never reserve the entire context window — always keep >= 75% for prompts and conversation history).
+  const ratioCap = Math.max(Math.min(1024, contextWindow), Math.floor(contextWindow * MAX_OUTPUT_CONTEXT_RATIO));
+  const maxTokens = Math.min(metadata.maxTokens as number, DEFAULT_MAX_OUTPUT_TOKENS_CAP, ratioCap);
 
   return {
     row: {
@@ -788,7 +790,7 @@ async function probeChatCompletion(
     );
     const latencyMs = Date.now() - start;
     if (status === 200) return { ok: true, status: 200, latencyMs };
-    return { ok: false, status, latencyMs, errorSnippet: redactSecrets(rawBody) };
+    return { ok: false, status, latencyMs, errorSnippet: redactSecrets(rawBody) || `HTTP ${status}` };
   } catch (err: any) {
     const latencyMs = Date.now() - start;
     const isTimeout = err?.code === 'ECONNABORTED' || err?.name === 'CanceledError' || err?.name === 'AbortError';
