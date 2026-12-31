@@ -12,7 +12,8 @@ const OVERRIDE_RULES: ReadonlyArray<readonly [string, ReadonlySet<string>]> = [
  * Strips inline overrides injected by Google AdSense (e.g. `height: auto !important`)
  * onto fixed-height/flex app shell containers without touching unrelated inline styles.
  */
-export function stripAdSenseInlineOverrides(el: HTMLElement): boolean {
+export function stripAdSenseInlineOverrides(el: HTMLElement | null | undefined): boolean {
+  if (!el?.style) return false;
   let changed = false;
   for (const [prop, blocked] of OVERRIDE_RULES) {
     const val = el.style.getPropertyValue(prop).trim().toLowerCase();
@@ -38,7 +39,7 @@ export function useAdSenseLayoutGuard(
     if (!enabled || typeof MutationObserver === 'undefined') return;
 
     const elements = [ref1.current, ref2?.current, ref3?.current].filter(
-      (el): el is HTMLElement => el !== null
+      (el): el is HTMLElement => el != null
     );
     if (elements.length === 0) return;
 

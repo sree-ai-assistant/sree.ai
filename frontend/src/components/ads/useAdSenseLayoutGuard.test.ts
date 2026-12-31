@@ -76,4 +76,9 @@ describe('stripAdSenseInlineOverrides', () => {
     expect(styles.get('transform')).toBe('scale(1)');
     expect(styles.get('opacity')).toBe('1');
   });
+
+  it('safely ignores null and undefined elements', () => {
+    expect(stripAdSenseInlineOverrides(null)).toBe(false);
+    expect(stripAdSenseInlineOverrides(undefined)).toBe(false);
+  });
 });
