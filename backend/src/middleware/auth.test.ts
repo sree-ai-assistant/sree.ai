@@ -99,6 +99,23 @@ describe('auth middleware plan & model validation', () => {
       expect(res.status).not.toHaveBeenCalled();
     });
 
+    it('should allow gemini-omni-1.2-flash model', async () => {
+      req.body = { model: 'gemini-omni-1.2-flash' };
+
+      await videoModelValidationMiddleware(req as Request, res as Response, next);
+
+      expect(next).toHaveBeenCalled();
+      expect(res.status).not.toHaveBeenCalled();
+    });
+
+    it('should reject malformed gemini-omni model IDs with 400', async () => {
+      req.body = { model: 'gemini-omni-../bad' };
+
+      await videoModelValidationMiddleware(req as Request, res as Response, next);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+    });
+
     it('should allow requests with no model specified (defaulting to fast model)', async () => {
       req.body = {};
 

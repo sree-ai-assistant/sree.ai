@@ -751,8 +751,9 @@ router.post('/image', flexAuthMiddleware, abuseDetectionMiddleware(), queuePrior
     }
 
     // Route to provider-specific image generation
-    const isGoogleImageModel = model && (
-      model.startsWith('gemini-') && model.includes('-image')
+    const isGoogleImageModel = typeof model === 'string' && (
+      (model.startsWith('gemini-') && model.includes('-image')) ||
+      ((model.startsWith('gemini-') || model.startsWith('nano-banana-')) && model.includes('nano-banana'))
     );
 
     let result;

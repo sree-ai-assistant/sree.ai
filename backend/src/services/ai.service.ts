@@ -382,14 +382,18 @@ class AiService {
     reasoningEffort: 'minimal' | 'low' | 'medium' | 'high' = 'minimal'
   ): AsyncGenerator<any, void, unknown> {
     const isGemini25 = model.includes('2.5');
-    const thinkingConfig: any = { includeThoughts: true };
-    if (isGemini25) {
+    const isGemma = model.toLowerCase().startsWith('gemma-');
+    const thinkingConfig: any = isGemma ? undefined : { includeThoughts: true };
+    if (isGemma) {
+      // Gemma 4 rejects thinkingConfig.thinkingLevel on Gemini API with HTTP 400 (and emits thoughts natively)
+    } else if (isGemini25) {
       const budgetMap: Record<string, number> = { minimal: 1024, low: 2048, medium: 8192, high: 24576 };
       thinkingConfig.thinkingBudget = budgetMap[reasoningEffort] || 1024;
     } else {
-      // Gemini 3 models: 3.7 Flash, 3.8 Flash, and 3.1 Pro do NOT support 'MINIMAL' (returns HTTP 400 INVALID_ARGUMENT).
+      // Gemini 3 & 4 models: 3.7 Flash, 3.8 Flash, 3.1 Pro, and Gemini 4 do NOT support 'MINIMAL' (returns HTTP 400 INVALID_ARGUMENT).
       // Map 'minimal' to 'LOW' for these models, and 'default' to 'MEDIUM'.
-      const isNonMinimal = model.includes('3.7') || model.includes('3.8') || model.includes('3.1-pro');
+      const isNonMinimal =
+        model.includes('3.7') || model.includes('3.8') || model.includes('3.1-pro') || model.includes('gemini-4');
       if (isNonMinimal) {
         const levelMap: Record<string, string> = { minimal: 'LOW', low: 'LOW', medium: 'MEDIUM', high: 'HIGH' };
         thinkingConfig.thinkingLevel = levelMap[reasoningEffort] || 'MEDIUM';
@@ -480,7 +484,7 @@ class AiService {
       generationConfig: {
         maxOutputTokens: Math.max(maxOutputTokens || 4096, 8192),
         temperature: 0.7,
-        thinkingConfig
+        ...(thinkingConfig ? { thinkingConfig } : {})
       }
     };
 
@@ -503,10 +507,15 @@ class AiService {
 
     if (!response.ok) {
       const errText = await response.text();
-      // Auto-recovery: If Google rejects thinking level for any reason, retry with 'LOW'
+      // Auto-recovery: if model rejects thinkingLevel altogether, strip it; otherwise fall back to 'LOW'
       if (errText.includes('Thinking level') && payload.generationConfig?.thinkingConfig?.thinkingLevel) {
-        console.warn(`[AiService] Google rejected thinking level for ${model}. Retrying with LOW...`);
-        payload.generationConfig.thinkingConfig.thinkingLevel = 'LOW';
+        if (errText.toLowerCase().includes('not supported for this model')) {
+          console.warn(`[AiService] Google does not support thinkingLevel for ${model}. Retrying without thinkingLevel...`);
+          delete payload.generationConfig.thinkingConfig.thinkingLevel;
+        } else {
+          console.warn(`[AiService] Google rejected thinking level for ${model}. Retrying with LOW...`);
+          payload.generationConfig.thinkingConfig.thinkingLevel = 'LOW';
+        }
         response = await fetch(url, {
           method: 'POST',
           headers: {
@@ -1398,9 +1407,9 @@ class AiService {
       lastFrameUrl?: string;
     } = {}
   ) {
-    // Route to Interactions API for Omni Flash
-    if (model === 'gemini-omni-flash-preview') {
-      return this.generateVideoOmniFlash(apiKey, prompt, options);
+    // Route to Interactions API for Gemini Omni video models
+    if (model.startsWith('gemini-omni-')) {
+      return this.generateVideoOmniFlash(apiKey, prompt, model, options);
     }
 
     // Veo models use predictLongRunning
@@ -1414,6 +1423,7 @@ class AiService {
   private async generateVideoOmniFlash(
     apiKey: string,
     prompt: string,
+    model: string = 'gemini-omni-flash-preview',
     options: {
       resolution?: string;
       aspectRatio?: string;
@@ -1424,7 +1434,7 @@ class AiService {
   ) {
     const { aspectRatio = '16:9', fileUrl } = options;
 
-    console.log(`[AiService] Omni Flash Video Generation | Prompt length: ${prompt.length} | AspectRatio: ${aspectRatio}`);
+    console.log(`[AiService] Omni Flash Video Generation | Model: ${model} | Prompt length: ${prompt.length} | AspectRatio: ${aspectRatio}`);
 
     // Build input array — Omni Flash accepts an array of typed content parts
     const inputParts: any[] = [];
@@ -1456,7 +1466,7 @@ class AiService {
     const input = inputParts.length === 1 ? prompt : inputParts;
 
     const payload: any = {
-      model: 'gemini-omni-flash-preview',
+      model,
       input,
     };
 

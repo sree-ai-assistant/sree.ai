@@ -145,7 +145,7 @@ export interface SyncReport {
   trigger_source: 'github_actions' | 'manual' | 'local';
   dry_run: boolean;
   status: 'success' | 'partial' | 'failed';
-  total_nvidia_models: number;
+  total_provider_models: number;
   existing_db_models: number;
   missing_candidates: number;
   added_models: AiModelInsertRow[];
@@ -909,7 +909,7 @@ export function formatMarkdownSummary(report: SyncReport): string {
   lines.push(`- **Trigger:** \`${report.trigger_source}\``);
   lines.push(`- **Duration:** ${(report.duration_ms / 1000).toFixed(1)}s`);
   lines.push(
-    `- **Counts:** ${report.total_nvidia_models} live NVIDIA | ${report.existing_db_models} already in DB | ${report.missing_candidates} missing candidates | **${report.added_models.length} ${report.dry_run ? 'would add' : 'added'}** | ${report.skipped_models.length} skipped`
+    `- **Counts:** ${report.total_provider_models} live NVIDIA | ${report.existing_db_models} already in DB | ${report.missing_candidates} missing candidates | **${report.added_models.length} ${report.dry_run ? 'would add' : 'added'}** | ${report.skipped_models.length} skipped`
   );
 
   if (report.error_message) {
@@ -999,7 +999,7 @@ export async function runSync(): Promise<SyncReport> {
     trigger_source: triggerSource,
     dry_run: dryRun,
     status: 'success',
-    total_nvidia_models: 0,
+    total_provider_models: 0,
     existing_db_models: 0,
     missing_candidates: 0,
     added_models: [],
@@ -1039,7 +1039,7 @@ export async function runSync(): Promise<SyncReport> {
       throw new Error(`NVIDIA /v1/models returned HTTP ${v1Res.status}`);
     }
     const nvidiaModels: NvidiaV1Model[] = v1Res.data.data;
-    report.total_nvidia_models = nvidiaModels.length;
+    report.total_provider_models = nvidiaModels.length;
 
     // Step 2: Fetch existing model_id set from Supabase (insert-only diff)
     const { data: existingRows, error: fetchErr } = await supabase
@@ -1210,7 +1210,7 @@ export async function runSync(): Promise<SyncReport> {
           trigger_source: report.trigger_source,
           dry_run: report.dry_run,
           status: report.status,
-          total_nvidia_models: report.total_nvidia_models,
+          total_provider_models: report.total_provider_models,
           existing_db_models: report.existing_db_models,
           missing_candidates: report.missing_candidates,
           added_count: report.added_models.length,

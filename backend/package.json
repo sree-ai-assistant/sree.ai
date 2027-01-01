@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "sync:nvidia": "node dist/scripts/syncNvidiaModels.js",
+    "sync:google": "node dist/scripts/syncGoogleModels.js",
     "test": "vitest run",
     "benchmark": "ts-node src/scratch/rateLimitBenchmark.ts"
   },

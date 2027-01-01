@@ -74,18 +74,22 @@ export const starterPlanMiddleware = async (req: Request, res: Response, next: N
 export const videoModelValidationMiddleware = (req: Request, res: Response, next: NextFunction) => {
   try {
     const { model } = req.body;
-    const allowedModels = [
+    const allowedLegacyModels = [
       'veo-3.1-generate-preview',
       'veo-3.1-fast-generate-preview',
       'veo-3.1-lite-generate-preview',
       'gemini-omni-flash-preview'
     ];
+    const isAllowedVideoModel =
+      !model ||
+      allowedLegacyModels.includes(model) ||
+      (typeof model === 'string' && /^gemini-omni-[a-z0-9.-]+$/i.test(model));
 
-    if (model && !allowedModels.includes(model)) {
+    if (!isAllowedVideoModel) {
       return res.status(400).json({
         success: false,
         code: 'INVALID_MODEL',
-        message: 'Invalid video generation model. Supported models: veo-3.1-generate-preview, veo-3.1-fast-generate-preview, veo-3.1-lite-generate-preview, gemini-omni-flash-preview.'
+        message: 'Invalid video generation model. Supported models: gemini-omni-* (and legacy veo-3.1-*).'
       });
     }
 

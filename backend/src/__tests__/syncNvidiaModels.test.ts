@@ -266,7 +266,7 @@ describe('syncNvidiaModels pure helpers', () => {
       trigger_source: 'manual',
       dry_run: true,
       status: 'partial',
-      total_nvidia_models: 33,
+      total_provider_models: 33,
       existing_db_models: 102,
       missing_candidates: 2,
       added_models: [
