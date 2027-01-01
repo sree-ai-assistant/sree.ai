@@ -36,7 +36,6 @@ Designed with a **dual-identity architecture**, users can start chatting immedia
 
 https://github.com/user-attachments/assets/f6dc0726-1497-4741-81b3-8c93b7919838
 
-(frontend/public/sree-ai-launch-demo.mp4)
 
 
 **[▶️ Watch the 45-second launch demo (1080p MP4)](frontend/public/sree-ai-launch-demo.mp4)** · **[Try Sree AI Free (Zero Login Wall)](https://app.sreeai.qzz.io)**
