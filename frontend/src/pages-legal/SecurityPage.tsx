@@ -9,7 +9,7 @@ export const SecurityPage: React.FC = () => {
       title="Security & BYOK Policy"
       subtitle="Technical architecture, cryptographic AES-256-GCM vaulting, Row Level Security, and Shared Responsibility Framework on Sree AI."
       badge="Security Architecture"
-      lastUpdated="October 18, 2026"
+      lastUpdated="January 1, 2027"
     >
       <div className={styles.callout}>
         <Lock className={styles.calloutIcon} size={20} />
@@ -99,6 +99,18 @@ export const SecurityPage: React.FC = () => {
             <tr>
               <td><code>cleanup_logs</code></td>
               <td>Restricted strictly to <code>service_role</code> (Internal automated audit log)</td>
+            </tr>
+            <tr>
+              <td><code>model_error_counters</code></td>
+              <td>Restricted strictly to <code>service_role</code> (Automated model health circuit breaker)</td>
+            </tr>
+            <tr>
+              <td><code>file_uploads</code></td>
+              <td>Restricted strictly to <code>service_role</code> (R2 deduplication & reference counts)</td>
+            </tr>
+            <tr>
+              <td><code>model_sync_logs</code></td>
+              <td>RLS enabled; <code>anon</code>/<code>authenticated</code> revoked — <code>service_role</code> only (Automated model sync audit trail)</td>
             </tr>
           </tbody>
         </table>

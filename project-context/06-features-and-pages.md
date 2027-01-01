@@ -52,7 +52,7 @@ graph TD
 | **Route Guard** | `HybridOnboardingGuard` |
 | **Middleware** | `flexAuth → abuseDetection → queuePriority → featureGate('basicChat') → rateLimit('chat')` |
 | **Features** | Multi-model AI chat, SSE streaming, Perplexity-style collapsible reasoning drawer for `<think>` thinking streams with duration clocks and step trace, model-aware thinking level selector (Minimal, Low, Medium, High adapted per model architecture), universal document export (PowerPoint PPTX, Word DOCX, PDF, Markdown), interactive Slide Deck Previewer & Slideshow mode, file upload (max 10 attachments per prompt) with per-file cancellation and drag-and-scroll attachment strip, interactive table utilities (Copy, CSV export, XLSX export, expand modal), code highlighting with sticky headers, resilient user message wrapping (`word-break: break-word`, `overflow-wrap: anywhere`), markdown rendering, conversation history, model selector with responsive viewports, sequenced thinking model notifications (30s initial notification followed by `"🔊 I Will Notify You, Once Done !!!"` 30s alert), 2nd-response anonymous bottom CTA banner (`.anonBanner`), and 5th-response 24-hour recurring high-intent auth modal (`AnonAuthModal`) |
-| **Models** | 102+ models from NVIDIA NIM, Google Gemini, Groq — featuring flagships: **Gemini 3.8 Flash**, **DeepSeek V4 Pro**, **DeepSeek V4 Flash**, **DeepSeek V4.1 Flash**, **z-ai/glm-5.3**, **z-ai/glm-5.3-flash**, **Moonshot Kimi K3**, **GPT-OSS 120B/20B**, **Qwen 3.8 27B**, **Gemini 3.5 Flash Lite**, **LLaMA 3.3**, and **Nemotron 3.5** |
+| **Models** | 106 models in `ai_models` (96 active; 97 free / 8 starter / 1 pro) from NVIDIA NIM (78), Google Gemini (23), and Groq (5) — featuring flagships: **Gemini 3.8 Flash**, **DeepSeek V4 Pro**, **DeepSeek V4 Flash**, **Qwen4-35B-A3B**, **Nemotron 3.5 Super VL 120B A12B**, **Inkling 2 Mini/Small**, **z-ai/glm-5.3**, **Moonshot Kimi K3**, **Gemini 3.5 Flash Lite**, **Gemma 4**, and **LLaMA 3.3** |
 | **Attachments** | Documents (PDF, DOCX, XLSX, CSV, TXT), Images (PNG, JPG, GIF), Audio (WebM, MP3, WAV), Video (MP4, WebM) — max 10 files per prompt enforced in UI & client validation; individual upload abort controller for instant cancellation |
 | **Upload Agreement** | Mandatory policy modal (`UploadAgreementModal`) detailing external AI model inference transmission and Indian IT Act Sec 79 compliance |
 | **Storage & Deduplication** | Cloudflare R2 object storage with SHA-256 cryptographic deduplication (`file_uploads` table), automated reference-counting triggers on messages, 24h health checks, 7-day orphan garbage collection, and automated 30-minute background server cleanup (`TempCleanupService`) for stale transient upload files |
@@ -100,6 +100,17 @@ graph TD
 | **Lifecycle & Auto-Reset** | Un-flagged counters auto-reset every 12 hours via `reset_stale_error_counters` RPC; flagged models require admin clearance |
 | **Diagnostics Endpoint** | `GET /api/models/observer-status` provides real-time in-memory counts and active database maintenance logs |
 
+### 1.4 Automated Weekly Model Sync (NVIDIA + Google)
+
+| Aspect | Detail |
+|--------|--------|
+| **Workflows** | `.github/workflows/sync-nvidia-models.yml` (Sundays `03:00 UTC` / `08:30 IST`) and `.github/workflows/sync-google-models.yml` (Tuesdays `03:00 UTC` / `08:30 IST`); both support manual `workflow_dispatch` with `dry_run` defaulting to `true` |
+| **CLI Scripts** | `npm run sync:nvidia -w backend` (`syncNvidiaModels.ts`) and `npm run sync:google -w backend` (`syncGoogleModels.ts`) |
+| **Insert-Only Safety** | Compares provider catalog against `ai_models` and inserts only missing models (`ON CONFLICT (model_id) DO NOTHING`); never mutates or deletes existing entries |
+| **NVIDIA Rules** | Probes missing chat candidates live (15-min timeout, concurrency 5); caps reserved `max_tokens` to safe output limits; inserts as `free`, `is_new = true` |
+| **Google Rules** | Filters `/v1beta/models` catalog metadata with no generation probes; excludes aliases/embeddings/audio-only/robotics models; chat (`img_no_can_process = 10`) & image (`nano-banana` / `gemini-*-image`) insert as `free`, video (`gemini-omni-*`) as `starter`, all `is_new = true` |
+| **Audit Logging** | Writes structured run summaries to `public.model_sync_logs` (`provider`, `total_provider_models`, `service_role` only) and GitHub Actions Job Summary with secret redaction |
+
 ### 2. Image Generation (`/image/:id?`)
 
 | Aspect | Detail |
@@ -109,7 +120,7 @@ graph TD
 | **Features** | Text-to-image generation, image-to-image editing (Kontext), prompt input, negative prompt, seed control, resolution presets, gallery history, lightbox preview, download |
 | **Default Model** | Prioritizes **FLUX.2 klein** (`flux-2-klein-4b` / `FLUX.2-klein`) as default high-speed studio model |
 | **State Persistence** | Complete generator state (selected model, prompt, aspect ratio, steps, seed) persists in `localStorage` across page reloads |
-| **Models** | NVIDIA: FLUX.2 klein, FLUX.1 dev/schnell/kontext, SDXL, SD 3.5 Large. Google: Gemini Image models |
+| **Models** | NVIDIA: FLUX.2 klein, FLUX.1 dev/schnell/kontext, SDXL, SD 3.5 Large. Google: Gemini Image / Nano Banana models (`gemini-*-image`, `nano-banana-*`) |
 | **Image Storage** | Generated images → Base64 → R2 upload → `user_images` table |
 | **Store** | `image.store.ts` (gallery, active image, generation params, localStorage sync) |
 
@@ -120,7 +131,7 @@ graph TD
 | **Auth** | Required (Starter+ plan) |
 | **Middleware** | `auth → starterPlan → videoModelValidation → abuseDetection → queuePriority → featureGate('videoGeneration') → rateLimit('video')` |
 | **Features** | Text-to-video generation, image-to-video (reference file upload), configurable resolution (720p/1080p), aspect ratio, duration (5-8s), video gallery, playback, download |
-| **Models** | Google Veo 3.1 (`veo-3.1-generate`), Gemini Omni Flash (Pro only unless BYOK) |
+| **Models** | Google Gemini Omni Flash (`gemini-omni-*` via Interactions API; Starter+ / Pro tier). Legacy `veo-3.1-*` models were shut down on October 22, 2026 |
 | **Video Storage** | Generated buffer → R2 upload → `user_videos` table |
 | **Batch Generation** | Up to 5 reference files processed in parallel |
 | **Store** | `video.store.ts` (gallery, active video, generation params) |

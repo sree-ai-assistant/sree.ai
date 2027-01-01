@@ -103,8 +103,8 @@
 
 | Provider | Models | Use Case |
 |----------|--------|----------|
-| **NVIDIA NIM** | 85+ models (DeepSeek V3.2 / V4 Pro, Llama 3.3/3.1, Nemotron 3.5 Lightning, Meta Muse Glimmer, Mistral Large, Qwen 2.5, Gemma 2, Phi, FLUX.2 klein, FLUX.1 dev/schnell, SDXL, SD 3.5) | Chat, Image Generation (FLUX.2 klein default) |
-| **Google Gemini** | Gemini 3.8 Flash, 2.5/3.x/3.5+, Veo 3.1 | Chat, Image Gen, Video Gen |
+| **NVIDIA NIM** | 78 models (all Free tier — incl. DeepSeek V4 Pro/Flash, Qwen4-35B-A3B, Nemotron 3.5 Super VL 120B A12B, Inkling 2 Mini/Small, Llama 3.3/3.1, Mistral Large, Phi, FLUX.2 klein, FLUX.1 dev/schnell/kontext, SDXL, SD 3.5) | Chat, Image Generation (FLUX.2 klein default) |
+| **Google Gemini** | 23 models (Gemini 3.8 Flash, 3.5 Flash Lite, Gemma 4, Nano Banana image models, Gemini Omni Flash video; legacy Veo 3.1 shut down Oct 22, 2026) | Chat, Image Gen, Video Gen |
 | **Groq** | Compound, Compound-mini, LLaMA 3.3 70B, Whisper Large V3 | Ultra-fast inference chat, primary STT fallback |
 | **Deepgram** | Nova-2 models | Low-latency speech-to-text & TTS voice audio |
 | **Moonshot AI** | Kimi K3 | Long-context conversational reasoning |

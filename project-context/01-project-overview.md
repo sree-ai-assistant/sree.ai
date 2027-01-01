@@ -23,7 +23,7 @@ Ai-Sass-3/
 ├── shared/            # Shared types & constants (@sree/shared)
 ├── legal/             # Watertight statutory policies (DPDP Act, IT Act Sec 79)
 ├── project-context/   # Architectural documentation & full-schema.sql
-├── supabase/          # Database migrations (30 migration files)
+├── supabase/          # Database migrations (33 migration files)
 ├── design-system/     # Design system documentation
 ├── docs/              # Legacy .docx documentation (PRD, TRD, etc.)
 ├── package.json       # Root workspace config
@@ -55,11 +55,12 @@ Ai-Sass-3/
 | **Backend Route Files** | 8 HTTP (AI, Payment, User, Models, Health, Config, Feature Requests, Admin) + STT delegated to AI routes + 1 WebSocket (Live Voice) |
 | **Backend Services** | 19 (AI, Multimodal, Razorpay, Usage, Subscription, Anonymous, Abuse, API Key, API Key Pool, File, PostHog, Queue, R2, Video, Feature Request, Provider Validation, Live Voice, Model Observer, Temp Cleanup) |
 | **Zustand Stores** | 9 (auth, chat, image, video, model, usage, ui, onboarding, upload-agreement) |
-| **Database Tables** | 19 (all with RLS enabled) |
-| **Database Migrations** | 30 SQL files (local `supabase/migrations/`) |
+| **Database Tables** | 20 (all with RLS enabled) |
+| **Database Migrations** | 33 SQL files (local `supabase/migrations/`) |
 | **Middleware** | 10 (auth, anonymousIdentity, rateLimit, apiKeyRateLimit, abuseDetection, errorHandler, uploadEnforcement, featureRequestRateLimit, queuePriority, starterPlan) |
 | **AI Providers** | 4 (NVIDIA NIM, Google Gemini, Groq, Deepgram) |
-| **AI Models** | 102 models registered in `ai_models` table |
+| **AI Models** | 106 models registered in `ai_models` table (96 active, 97 free / 8 starter / 1 pro) |
+| **Automated Model Sync** | 2 GitHub Actions workflows (NVIDIA weekly Sunday, Google weekly Tuesday) logging to `model_sync_logs` |
 | **SEO & AEO Engine** | `robots.txt`, dynamic `sitemap.xml`, `llms.txt`, `llms-full.txt`, Schema.org JSON-LD |
 
 ---

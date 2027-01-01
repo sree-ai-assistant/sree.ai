@@ -9,7 +9,7 @@ export const PrivacyPage: React.FC = () => {
       title="Privacy Policy"
       subtitle="How Sree AI collects, processes, encrypts, and safeguards your personal data in strict compliance with the Indian DPDP Act 2023, GDPR, and CCPA."
       badge="Privacy & Data Protection"
-      lastUpdated="October 18, 2026"
+      lastUpdated="January 1, 2027"
     >
       <div className={styles.callout}>
         <ShieldCheck className={styles.calloutIcon} size={20} />
@@ -127,7 +127,7 @@ export const PrivacyPage: React.FC = () => {
               <td>US / Global</td>
             </tr>
             <tr>
-              <td><strong>Google Cloud (Gemini / Veo / Live API)</strong></td>
+              <td><strong>Google Cloud (Gemini / Omni Flash / Live API)</strong></td>
               <td>AI Model, Video & Gemini Live Audio Inference Provider</td>
               <td>User prompt text, document content, bidirectional real-time audio streams (Transient)</td>
               <td>US / Global</td>
@@ -155,6 +155,18 @@ export const PrivacyPage: React.FC = () => {
               <td>Notification & Webhook Automation</td>
               <td>Payment failure alerts, feature request tickets</td>
               <td>Self-Hosted / Germany</td>
+            </tr>
+            <tr>
+              <td><strong>Google LLC (Google AdSense)</strong></td>
+              <td>Third-Party Advertising Network</td>
+              <td>Ad-serving cookies/device identifiers, page context, and IP-derived region (anonymous/Free/Starter tiers, and active thinking state only for Pro)</td>
+              <td>US / Global</td>
+            </tr>
+            <tr>
+              <td><strong>Monetag</strong></td>
+              <td>Third-Party Advertising Network</td>
+              <td>Ad-delivery cookies/local identifiers and standard browser metadata (non-Pro users only; disabled and purged for Pro subscribers)</td>
+              <td>Global</td>
             </tr>
           </tbody>
         </table>
@@ -233,9 +245,10 @@ export const PrivacyPage: React.FC = () => {
       <p>Sree AI uses essential cookies and browser local storage mechanisms strictly for:</p>
       <ul>
         <li>Authentication session management (<code>sb-access-token</code>, <code>sb-refresh-token</code>).</li>
-        <li>Anonymous visitor identity tracking (<code>sree_anon_id</code>).</li>
+        <li>Anonymous visitor identity tracking (<code>sreeai_anon_id</code>).</li>
         <li>User interface preferences (Dark/Light theme, sidebar collapse state, selected AI models).</li>
         <li>PostHog performance diagnostics and UI telemetry (stripped of PII).</li>
+        <li>Third-party advertising delivery on ad-supported experiences via <strong>Google AdSense</strong> (<code>ca-pub-2859422528584446</code>) and <strong>Monetag</strong> (non-Pro users only). You may opt out of personalized Google ads via <a href="https://adssettings.google.com" target="_blank" rel="noreferrer">Google Ad Settings</a>.</li>
       </ul>
       <p>For complete details, refer to our dedicated <a href="/cookies">Cookie Policy</a>.</p>
 

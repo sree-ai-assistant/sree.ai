@@ -373,14 +373,15 @@ To prevent server disk space exhaustion from unlinked, aborted, or transient upl
 - `CookieConsent` component shown on first visit with direct navigation to Cookie Policy and Privacy Policy
 - Consent stored in `profiles.cookie_consent`
 - PostHog analytics strictly respect consent state (no PII, chat content, or uploaded file data is ever tracked)
-- Essential operational tokens (Supabase Auth JWTs, `sree_anon_id`) work without non-essential tracking
+- Essential operational tokens (Supabase Auth JWTs, `sreeai_anon_id`) work without non-essential tracking
+- Third-party advertising networks (Google AdSense and Monetag on non-Pro sessions) are disclosed in the Privacy and Cookie Policies
 
 ### Statutory Legal Consent & Upload Guardrails
 
 - **Mandatory Terms of Service & Privacy Acceptance**: Verified prior to account creation and persisted in `profiles.tos_accepted` and `profiles.tos_accepted_at`.
 - **Upload Agreement Modal (`UploadAgreementModal`)**: Enforces explicit acknowledgement that uploaded documents/media are routed to external AI model providers (Google, NVIDIA, Groq, Deepgram) strictly for ephemeral inference execution under enterprise API privacy boundaries.
 - **File Upload Cap**: Hard client-side and server-side limit of **10 attachments per prompt** in Chat to prevent request buffer exhaustion and denial-of-service vectors.
-- **Crawler & Scraping Control (`robots.txt`)**: Allows search engine indexing while explicitly gating training bots and disallowing private user routes (`/api/`, `/settings`, `/onboarding`).
+- **Crawler & Scraping Control (`robots.txt`)**: Allows standard search crawlers and AI retrieval/grounding crawlers (`GPTBot`, `PerplexityBot`, `ClaudeBot`, `Applebot`, etc.) on public routes while disallowing private user and API routes (`/api/`, `/settings`, `/onboarding`, `/forgot-password`, `/login`, `/signup`, `/upgrade`).
 
 ### Server-Side Request Forgery (SSRF) Defense
 - **Image & Asset Download Guard**: `/api/ai/download` resolves target URLs and inspects destination hostnames against an allowlist of verified storage origins (Cloudflare R2, image generation hosts, Supabase storage).

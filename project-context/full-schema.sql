@@ -1,6 +1,6 @@
 -- ============================================================
 -- Sree AI — Complete Database Schema (Production Replica)
--- Generated: 2026-09-02 from live Supabase instance
+-- Generated: 2026-09-02 | Updated: 2027-01-01 (synced with 33 migrations from live Supabase instance)
 -- ============================================================
 -- USAGE: Run this entire file in Supabase SQL Editor or via CLI:
 --   supabase db query -f full-schema.sql
@@ -505,6 +505,48 @@ CREATE INDEX IF NOT EXISTS idx_file_uploads_gc ON public.file_uploads(ref_count,
 CREATE INDEX IF NOT EXISTS idx_file_uploads_r2_url ON public.file_uploads(r2_url);
 CREATE INDEX IF NOT EXISTS idx_file_uploads_r2_key ON public.file_uploads(r2_key);
 
+-- =============================================
+-- 20. MODEL SYNC LOGS
+-- Audit trail for weekly automated NVIDIA & Google model sync runs
+-- (service_role access only; anon/authenticated revoked)
+-- =============================================
+CREATE TABLE IF NOT EXISTS public.model_sync_logs (
+  id                         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider                   TEXT        NOT NULL DEFAULT 'nvidia'
+                               CHECK (provider IN ('nvidia', 'google')),
+  run_at                     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  trigger_source             TEXT        NOT NULL DEFAULT 'github_actions'
+                               CHECK (trigger_source IN ('github_actions', 'manual', 'local')),
+  dry_run                    BOOLEAN     NOT NULL DEFAULT FALSE,
+  status                     TEXT        NOT NULL
+                               CHECK (status IN ('success', 'partial', 'failed')),
+  total_provider_models      INTEGER     NOT NULL DEFAULT 0,
+  existing_db_models         INTEGER     NOT NULL DEFAULT 0,
+  missing_candidates         INTEGER     NOT NULL DEFAULT 0,
+  added_count                INTEGER     NOT NULL DEFAULT 0,
+  skipped_non_chat_count     INTEGER     NOT NULL DEFAULT 0,
+  skipped_failed_probe_count INTEGER     NOT NULL DEFAULT 0,
+  skipped_incomplete_count   INTEGER     NOT NULL DEFAULT 0,
+  duration_ms                INTEGER     NOT NULL DEFAULT 0,
+  added_models               JSONB       NOT NULL DEFAULT '[]'::jsonb,
+  skipped_models             JSONB       NOT NULL DEFAULT '[]'::jsonb,
+  error_message              TEXT        NULL,
+  created_at                 TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_model_sync_logs_run_at
+  ON public.model_sync_logs (run_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_model_sync_logs_provider_run_at
+  ON public.model_sync_logs (provider, run_at DESC);
+
+COMMENT ON TABLE public.model_sync_logs IS
+  'Audit trail for weekly automated NVIDIA and Google model discovery and insert-only sync runs (service_role only).';
+COMMENT ON COLUMN public.model_sync_logs.provider IS
+  'Model provider synced in this run (nvidia | google). Existing rows default to nvidia.';
+COMMENT ON COLUMN public.model_sync_logs.total_provider_models IS
+  'Total models fetched from the provider catalog API in this run.';
+
 
 -- =============================================
 -- ROW LEVEL SECURITY (RLS)
@@ -530,6 +572,7 @@ ALTER TABLE public.app_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cleanup_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.model_error_counters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.file_uploads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.model_sync_logs ENABLE ROW LEVEL SECURITY;
 
 -- =============================================
 -- RLS POLICIES: PROFILES
@@ -761,6 +804,11 @@ CREATE POLICY "Service role full access on model_error_counters" ON public.model
 -- =============================================
 CREATE POLICY "Service role full access on file_uploads" ON public.file_uploads
   FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- =============================================
+-- RLS POLICIES: MODEL SYNC LOGS (Service-only)
+-- =============================================
+REVOKE ALL ON TABLE public.model_sync_logs FROM anon, authenticated;
 
 
 -- =============================================

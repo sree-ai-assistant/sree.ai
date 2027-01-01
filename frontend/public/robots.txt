@@ -73,6 +73,7 @@ Allow: /refund-policy
 Allow: /acceptable-use
 Allow: /cookies
 Allow: /legal
+Allow: /legal-center
 Allow: /llms.txt
 Allow: /llms-full.txt
 Disallow: /api/

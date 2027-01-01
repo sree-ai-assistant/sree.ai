@@ -32,7 +32,7 @@ Designed with a **dual-identity architecture**, users can start chatting immedia
 
 ### 💬 Multi-Model Conversational Chat
 - **Multi-turn Contextual Chat**: Streaming completions with real-time markdown rendering, LaTeX math support, sticky code block headers, and resilient text wrapping (`word-break: break-word`, `overflow-wrap: anywhere`) ensuring zero horizontal overflow or avatar collision.
-- **Flagship AI Model Catalog**: Seamlessly switch between 102+ models, featuring cutting-edge flagships: **Gemini 3.8 Flash**, **DeepSeek V4 Pro**, **DeepSeek V4 Flash**, **DeepSeek V4.1 Flash**, **z-ai/glm-5.3**, **z-ai/glm-5.3-flash**, **Moonshot Kimi K3**, **GPT-OSS 120B/20B**, **Qwen 3.8 27B**, **Gemini 3.5 Flash Lite**, **LLaMA 3.3**, and **Nemotron 3.5**.
+- **Flagship AI Model Catalog**: Seamlessly switch between 106+ models (97 free / 8 starter / 1 pro), featuring cutting-edge flagships: **Gemini 3.8 Flash**, **Gemma 4**, **DeepSeek V4 Pro**, **DeepSeek V4 Flash**, **Qwen4-35B-A3B**, **Nemotron 3.5 Super VL 120B A12B**, **Inkling 2 Mini/Small**, **z-ai/glm-5.3**, **Moonshot Kimi K3**, **Gemini 3.5 Flash Lite**, and **LLaMA 3.3**.
 - **Perplexity-Style Reasoning Drawer**: Collapsible live thinking viewer that parses `<think>` streams in real-time with step execution timers, animated status indicators, and clean separation from final answers.
 - **Sequenced Thinking Notifications**: Responsive thinking animations in `ThinkingAnimation` cycling through an initial preparation notice (30s) and subsequent completion notification alert (`"🔊 I Will Notify You, Once Done !!!"`).
 - **Progressive Anonymous Conversion Funnel**: Frictionless guest exploration with dual conversion nudges: (1) Subtle bottom banner above chat input after the 2nd AI response (session-persisted dismissal); (2) High-intent ChatGPT-styled modal dialog (`AnonAuthModal`) after the 5th AI response, strictly rate-limited to once every 24 hours with Google/GitHub OAuth and pre-filled email support.
@@ -53,6 +53,13 @@ Designed with a **dual-identity architecture**, users can start chatting immedia
 - **12-Hour Self-Healing Window**: Stale unflagged counters automatically purge every 12 hours via `reset_stale_error_counters` RPC.
 - **Live Diagnostics API**: Instant visibility into in-memory counters and active database flags via `GET /api/models/observer-status`.
 
+### 🔄 Automated Weekly Model Sync (NVIDIA & Google)
+- **Scheduled Discovery Pipelines**: Two GitHub Actions workflows keep `ai_models` fresh with zero manual edits:
+  - **NVIDIA NIM** (`.github/workflows/sync-nvidia-models.yml` — Sundays `03:00 UTC` / `08:30 IST`): Fetches live catalog models, probes missing chat candidates (15-min timeout, concurrency 5), caps reserved `max_tokens` to safe output limits, and inserts verified models as `free` with `is_new = true`.
+  - **Google Gemini** (`.github/workflows/sync-google-models.yml` — Tuesdays `03:00 UTC` / `08:30 IST`): Filters `/v1beta/models` metadata without generation probes; inserts chat (`img_no_can_process = 10`) & image (`nano-banana` / `gemini-*-image`) models as `free` and video (`gemini-omni-*`) models as `starter`, all with `is_new = true`.
+- **Insert-Only & Secret-Safe**: Uses `ON CONFLICT (model_id) DO NOTHING`, redacts API keys/tokens before logging, defaults manual `workflow_dispatch` runs to `dry_run = true`, and records audit rows in `public.model_sync_logs` (`service_role` only).
+- **Local CLI Commands**: `npm run sync:nvidia -w backend` and `npm run sync:google -w backend`.
+
 ### 📊 Universal Document & Presentation Export Studio
 - **PowerPoint Presentation Generator (`.pptx`)**: Direct conversion of AI chat completions into multi-slide presentations with 5 curated themes (Corporate Blue, Minimal Dark/Light, Creative Amber, Cyberpunk Neon, Tech Emerald), intelligent slide layout engine (Title, Two-Column, Cards, Quote, Timeline, Stats), centered ASCII/diagrams, and adaptive typography with indentation preserved.
 - **Strict Outro & Slide Decoupling**: Intelligent boundary enforcement isolates conversational AI outro prose, delivery summaries, and download instructions into outside chat text (`bottomText`), guaranteeing 0 conversational text enters the presentation carousel or exported PowerPoint file.
@@ -66,7 +73,7 @@ Designed with a **dual-identity architecture**, users can start chatting immedia
 ### 🎨 Creative Studio (Images & Videos)
 - **AI Image Generation**: Prioritizes **FLUX.2 klein** as the default high-speed studio model, alongside FLUX.1 (Dev/Schnell), SDXL, and SD 3.5 Large with local settings persistence, aspect ratios, and instant downloads.
 - **Anonymous Download Limits**: Built-in rate limiting (5 downloads/hr, 10 downloads/day) with interactive `DownloadLimitModal` prompting user registration.
-- **AI Video Generation**: Text-to-video capabilities powered by Google Veo 3.1 & Omni Flash models with automated Cloudflare R2 asset storage.
+- **AI Video Generation**: Text-to-video capabilities powered by **Google Gemini Omni Flash** (`gemini-omni-*` via Interactions API; legacy Veo 3.1 shut down Oct 22, 2026) with automated Cloudflare R2 asset storage.
 
 ### 🌐 SEO & AEO (Answer Engine Optimization) Engine
 - **Search & AI Discoverability**: Built-in `robots.txt` granting verified search crawlers and welcoming AI answer engines (`GPTBot`, `PerplexityBot`, `ClaudeBot`, `Applebot`).
@@ -278,7 +285,7 @@ stateDiagram-v2
 | Layer | Technologies |
 |---|---|
 | **Frontend** | React 19, TypeScript, Vite, TailwindCSS, Radix UI, Lucide Icons, Zustand, Axios, Canvas Confetti |
-| **Backend** | Node.js (v20+), Express 5, TypeScript, SSE (Server-Sent Events), Node Crypto (AES-256-GCM) |
+| **Backend** | Node.js (v22+), Express 5, TypeScript, SSE (Server-Sent Events), Node Crypto (AES-256-GCM) |
 | **Database & Auth** | Supabase (PostgreSQL 15+), Row Level Security (RLS), PL/pgSQL Atomic RPCs |
 | **File & Media Storage** | Cloudflare R2 (S3-compatible bucket storage), Multer |
 | **Payment Gateway** | Razorpay Subscriptions & Orders API, Webhook Signature Verification |
@@ -296,6 +303,7 @@ stateDiagram-v2
 │   │   ├── config/           # Plans, models, rate-limits, and app constants
 │   │   ├── middleware/       # Auth, anonymous identity, rate-limiting, abuse prevention
 │   │   ├── routes/           # AI, payment, user, auth, and feature request routes
+│   │   ├── scripts/          # Automated model sync CLIs (syncNvidiaModels.ts, syncGoogleModels.ts)
 │   │   ├── services/         # AI routing, STT fallback, key-pool, storage, usage engine
 │   │   └── lib/              # Supabase admin client and helper utilities
 │   └── package.json
@@ -340,7 +348,8 @@ stateDiagram-v2
 │   ├── 10-security-and-rate-limiting.md
 │   └── full-schema.sql       # 100% production-verified ready-to-run database schema
 │
-├── supabase/migrations/      # 30 sequential PostgreSQL migration files
+├── .github/workflows/        # Backend deploy + weekly NVIDIA & Google model sync workflows
+├── supabase/migrations/      # 33 sequential PostgreSQL migration files
 ├── .env.example              # Environment variables template
 └── README.md
 ```
@@ -350,7 +359,7 @@ stateDiagram-v2
 ## 🚦 Getting Started
 
 ### Prerequisites
-- **Node.js**: v20.0.0 or higher
+- **Node.js**: v22.0.0 or higher
 - **npm** or **pnpm**
 - **Supabase Account**: A new or existing project
 - **Razorpay Account**: Live or Test Mode credentials
@@ -451,7 +460,7 @@ stateDiagram-v2
 
 4. **Initialize Database:**
    Run the ready-to-use schema script in your Supabase SQL Editor:
-   - Copy contents of [`project-context/full-schema.sql`](file:///p:/antygravity-projects/Ai-Sass-3/project-context/full-schema.sql) and execute.
+   - Copy contents of [`project-context/full-schema.sql`](project-context/full-schema.sql) and execute.
 
 5. **Start Local Development:**
    ```bash
@@ -468,9 +477,9 @@ stateDiagram-v2
 
 ## 🗄️ Database & RLS Setup
 
-The database utilizes Supabase PostgreSQL with strict Row Level Security (RLS) on all 19 tables, managed via 30 sequential migrations in `supabase/migrations/`:
+The database utilizes Supabase PostgreSQL with strict Row Level Security (RLS) on all 20 tables, managed via 33 sequential migrations in `supabase/migrations/`:
 
-- **All-In-One Production Script**: [`project-context/full-schema.sql`](file:///p:/antygravity-projects/Ai-Sass-3/project-context/full-schema.sql)
+- **All-In-One Production Script**: [`project-context/full-schema.sql`](project-context/full-schema.sql)
 - **Included Tables**:
   - `profiles`: User account details, legal consent, and synced limits
   - `subscriptions`: Razorpay subscription state machine
@@ -480,8 +489,9 @@ The database utilizes Supabase PostgreSQL with strict Row Level Security (RLS) o
   - `anonymous_users`: Identity fingerprinting and usage tracking
   - `usage_tracking`: Unified per-minute, daily, and monthly rate counters
   - `api_keys`: Encrypted BYOK key vault (with HMAC-SHA256 `key_hash` blind indexing)
-  - `ai_models`: Dynamic AI model capabilities catalog (102+ models)
+  - `ai_models`: Dynamic AI model capabilities catalog (106+ models; 96 active)
   - `model_error_counters`: Circuit breaker consecutive failure logs
+  - `model_sync_logs`: Audit trail for weekly NVIDIA & Google model auto-sync runs (`service_role` only)
   - `feature_requests`: Integrated ticket submission and status tracking
   - `user_images` & `user_videos`: Studio generation asset metadata
   - `user_sessions` & `trusted_devices`: Session and security management
@@ -495,7 +505,7 @@ The database utilizes Supabase PostgreSQL with strict Row Level Security (RLS) o
 |---|---|---|---|
 | **AI** | `POST` | `/api/ai/chat` | Streaming SSE multi-turn chat completion |
 | **AI** | `POST` | `/api/ai/image` | Text-to-image studio generation (FLUX.2 klein default) |
-| **AI** | `POST` | `/api/ai/video` | Text-to-video studio generation (Veo 3.1 / Omni Flash) |
+| **AI** | `POST` | `/api/ai/video` | Text-to-video studio generation (Gemini Omni Flash) |
 | **AI** | `POST` | `/api/ai/stt` | Cascading speech-to-text audio transcription |
 | **AI** | `POST` | `/api/ai/tts` | Text-to-speech voice synthesis |
 | **Live** | `WSS` | `/api/live/voice` | Full-duplex bidirectional Gemini Live voice streaming & presentation tool generation |
@@ -519,7 +529,7 @@ The database utilizes Supabase PostgreSQL with strict Row Level Security (RLS) o
 | **Admin** | `POST` | `/api/admin/r2/garbage-collect` | Cleans up orphaned R2 files (`x-admin-secret`) |
 | **Admin** | `GET` | `/api/admin/r2/status` | Reports R2 storage metrics & orphan count (`x-admin-secret`) |
 
-*Detailed request/response contracts available in [`project-context/07-api-reference.md`](file:///p:/antygravity-projects/Ai-Sass-3/project-context/07-api-reference.md).*
+*Detailed request/response contracts available in [`project-context/07-api-reference.md`](project-context/07-api-reference.md).*
 
 ---
 
@@ -543,17 +553,17 @@ The database utilizes Supabase PostgreSQL with strict Row Level Security (RLS) o
 
 Sree AI operates under a comprehensive legal, statutory compliance, and zero-liability framework designed in strict accordance with the **Digital Personal Data Protection (DPDP) Act, 2023**, the **Information Technology Act, 2000 (Section 79 Intermediary Safe Harbor)**, **GDPR**, and **CCPA/CPRA**.
 
-All policies are maintained as markdown source files in [`legal/`](file:///p:/antygravity-projects/Ai-Sass-3/legal) and are served through responsive, accessible web pages in the frontend:
+All policies are maintained as markdown source files in [`legal/`](legal/) and are served through responsive, accessible web pages in the frontend:
 
 | Policy | Markdown Document | Public App Route | Core Coverage & Statutory Protections |
 |---|---|---|---|
 | **Legal Center** | [`legal/`](legal/) | [`/legal`](https://app.sreeai.qzz.io/legal) | Central statutory compliance hub with categorized directory of all legal policies, disclaimers, and dispute pathways. |
-| **Privacy Policy** | [`legal/01-privacy-policy.md`](legal/01-privacy-policy.md) | [`/privacy`](https://app.sreeai.qzz.io/privacy) | DPDP Act 2023 data rights, 9 sub-processors, zero raw IP storage, AI provider transmission disclosures, and designated Grievance Officer. |
+| **Privacy Policy** | [`legal/01-privacy-policy.md`](legal/01-privacy-policy.md) | [`/privacy`](https://app.sreeai.qzz.io/privacy) | DPDP Act 2023 data rights, 9 core sub-processors + ad networks (Google AdSense, Monetag), zero raw IP storage, AI provider transmission disclosures, and designated Grievance Officer. |
 | **Terms of Service** | [`legal/02-terms-of-service.md`](legal/02-terms-of-service.md) | [`/terms`](https://app.sreeai.qzz.io/terms) | Section 79 IT Act safe harbor, Zero-Liability shield for cloud/database breaches, 100% user sole liability for uploaded files/BYOK, and Indian arbitration. |
-| **Security & BYOK Policy** | [`legal/03-security-and-byok-policy.md`](legal/03-security-and-byok-policy.md) | [`/security`](https://app.sreeai.qzz.io/security) | AES-256-GCM encryption architecture, HMAC-SHA256 blind indexing, 100% table RLS matrix, and Shared Responsibility Framework. |
+| **Security & BYOK Policy** | [`legal/03-security-and-byok-policy.md`](legal/03-security-and-byok-policy.md) | [`/security`](https://app.sreeai.qzz.io/security) | AES-256-GCM encryption architecture, HMAC-SHA256 blind indexing, 100% table RLS matrix (incl. `model_error_counters`, `file_uploads`, `model_sync_logs`), and Shared Responsibility Framework. |
 | **Refund & Cancellation Policy** | [`legal/04-refund-and-cancellation-policy.md`](legal/04-refund-and-cancellation-policy.md) | [`/refund-policy`](https://app.sreeai.qzz.io/refund-policy) | Consumable digital service rules, in-app self-service cancellations, 3 exception categories, and 5–7 business days Razorpay refund SLA. |
 | **Acceptable Use Policy (AUP)** | [`legal/05-acceptable-use-policy.md`](legal/05-acceptable-use-policy.md) | [`/acceptable-use`](https://app.sreeai.qzz.io/acceptable-use) | Zero-tolerance for CSAM (NCMEC referral), bans on deepfakes/malware/DDoS/proxy circumvention, and prohibitions on certified high-risk decisions. |
-| **Cookie Policy** | [`legal/06-cookie-policy.md`](legal/06-cookie-policy.md) | [`/cookies`](https://app.sreeai.qzz.io/cookies) | Complete transparency for Supabase Auth JWTs, anonymous guest tokens, PostHog telemetry cookies (zero PII), local UI preferences, and client conversion state tokens (`sree_anon_banner_dismissed`, `sree_anon_modal_last_shown_at`). |
+| **Cookie Policy** | [`legal/06-cookie-policy.md`](legal/06-cookie-policy.md) | [`/cookies`](https://app.sreeai.qzz.io/cookies) | Complete transparency for Supabase Auth JWTs, anonymous guest tokens (`sreeai_anon_id`), PostHog diagnostics (zero PII), local UI preferences, conversion state tokens, and Google AdSense / Monetag disclosures on ad-supported experiences. |
 
 ---
 

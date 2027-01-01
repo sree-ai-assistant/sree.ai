@@ -7,15 +7,15 @@ export const CookiePolicyPage: React.FC = () => {
   return (
     <LegalLayout
       title="Cookie Policy"
-      subtitle="Transparency regarding strictly necessary tokens, privacy-preserving PostHog diagnostics, and interface preferences on Sree AI."
+      subtitle="Transparency regarding strictly necessary tokens, sanitized PostHog diagnostics, interface preferences, and third-party ad networks on Sree AI."
       badge="Cookie & Storage Transparency"
-      lastUpdated="October 18, 2026"
+      lastUpdated="January 1, 2027"
     >
       <div className={styles.callout}>
         <Shield className={styles.calloutIcon} size={20} />
         <div className={styles.calloutContent}>
-          <strong>Privacy-First Storage Policy:</strong>
-          Sree AI adheres to a privacy-first data philosophy. We do <strong>NOT</strong> use invasive cross-site advertising cookies or sell tracking data to data brokers. All storage mechanisms are strictly operational, functional, or diagnostic.
+          <strong>Transparent Storage Policy:</strong>
+          Sree AI does <strong>NOT</strong> sell personal data to data brokers. Core platform storage is strictly operational, functional, or sanitized diagnostic telemetry; third-party ad networks (<strong>Google AdSense</strong> and <strong>Monetag</strong>) may set cookies or local identifiers on ad-supported experiences as disclosed below.
         </div>
       </div>
 
@@ -196,13 +196,44 @@ export const CookiePolicyPage: React.FC = () => {
         </table>
       </div>
 
+      <h3>2.4 Advertising Storage & Third-Party Ad Networks</h3>
+      <p>To support free and lower-cost tiers, Sree AI loads third-party advertising tags on eligible sessions:</p>
+
+      <div className={styles.tableContainer}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th>Ad Network</th>
+              <th>Provider / Domains</th>
+              <th>Storage & Scope</th>
+              <th>Tier Eligibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Google AdSense</strong> (<code>ca-pub-2859422528584446</code>)</td>
+              <td>Google LLC (<code>pagead2.googlesyndication.com</code>)</td>
+              <td>May set cookies (e.g., <code>__gads</code>, <code>__gpi</code>, <code>IDE</code>) for ad delivery, frequency capping, fraud prevention, and personalization (unless opted out).</td>
+              <td>Anonymous, Free, and Starter tiers; Pro users only see <code>chat-response</code> units while AI is actively thinking.</td>
+            </tr>
+            <tr>
+              <td><strong>Monetag</strong> (In-Page Push <code>12367332</code>, Vignette <code>12367346</code>)</td>
+              <td>Monetag (<code>nap5k.com</code>, <code>n6wxm.com</code>)</td>
+              <td>Delayed script injection (15s / 30s) that may store cookies or local identifiers for ad frequency capping and delivery.</td>
+              <td>Non-Pro users only (completely disabled and purged upon upgrading to Pro).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <hr />
 
       <h2>3. How to Manage and Control Cookies</h2>
       <ol>
         <li><strong>Browser Controls:</strong> You can block, disable, or delete cookies directly through your browser settings (Chrome, Safari, Firefox, Edge, Brave).</li>
+        <li><strong>Ad Personalization Controls:</strong> You can opt out of personalized Google advertising at <a href="https://adssettings.google.com" target="_blank" rel="noreferrer">Google Ad Settings</a>. Upgrading to the <strong>Pro</strong> tier disables Monetag scripts and removes persistent display ad slots.</li>
         <li>
-          <strong>Impact of Disabling Cookies:</strong> Because our cookies are strictly functional and security-oriented, blocking essential cookies (<code>sb-access-token</code>, <code>sree_anon_id</code>) will prevent you from signing in, persisting chat conversations, or accessing paid subscription tiers.
+          <strong>Impact of Disabling Cookies:</strong> Blocking essential cookies (<code>sb-*-auth-token</code>, <code>sreeai_anon_id</code>) will prevent you from signing in, persisting chat conversations, or accessing paid subscription tiers.
         </li>
       </ol>
 

@@ -1,7 +1,7 @@
 # Security & BYOK Policy — Sree AI
 
 **Effective Date:** August 20, 2026  
-**Last Updated:** October 18, 2026  
+**Last Updated:** January 1, 2027  
 **Application:** Sree AI (accessible via [https://app.sreeai.qzz.io](https://app.sreeai.qzz.io))
 
 ---
@@ -88,6 +88,9 @@ Our persistent data layer is hosted on Supabase PostgreSQL with mandatory **Row 
 | `payment_history` | Read-only for `auth.uid() = user_id`; mutation restricted to `service_role` |
 | `abuse_flags` | Restricted strictly to `service_role` (Hidden from all client APIs) |
 | `cleanup_logs` | Restricted strictly to `service_role` (Internal automated audit log) |
+| `model_error_counters` | Restricted strictly to `service_role` (Automated model health circuit breaker) |
+| `file_uploads` | Restricted strictly to `service_role` (R2 deduplication & reference counts) |
+| `model_sync_logs` | RLS enabled; `anon`/`authenticated` revoked — `service_role` only (Automated model sync audit trail) |
 
 ---
 

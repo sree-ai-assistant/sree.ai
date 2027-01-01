@@ -1,7 +1,7 @@
 # Cookie Policy — Sree AI
 
 **Effective Date:** August 20, 2026  
-**Last Updated:** October 18, 2026  
+**Last Updated:** January 1, 2027  
 **Application:** Sree AI (accessible via [https://app.sreeai.qzz.io](https://app.sreeai.qzz.io))
 
 ---
@@ -14,7 +14,7 @@ Cookies and browser local storage are small text files or data keys placed on yo
 
 ## 2. Categories of Cookies We Use
 
-Sree AI adheres to a privacy-first data philosophy. We do **NOT** use invasive cross-site advertising cookies or sell tracking data to data brokers.
+Sree AI does **NOT** sell personal data to data brokers. Core platform storage consists of strictly necessary, functional, and sanitized diagnostic tokens. On ad-supported experiences, third-party advertising networks (**Google AdSense** and **Monetag**) may also set cookies or local identifiers to deliver and measure ads, subject to their respective privacy policies.
 
 ### 2.1 Strictly Necessary Cookies & Storage (Essential)
 These tokens and identifiers are required for core platform functionality, user authentication, and rate limiting:
@@ -53,12 +53,21 @@ These preferences ensure a seamless and personalized user experience across page
 
 > **Privacy Guarantee:** PostHog telemetry is configured to strip cleartext IP addresses, personal identifiers, chat message bodies, and uploaded file contents. Telemetry is utilized solely for platform reliability and speed optimization.
 
+### 2.4 Advertising Storage & Third-Party Ad Networks
+To support free and lower-cost tiers, Sree AI loads third-party advertising tags on eligible sessions:
+
+| Ad Network | Provider / Domains | Storage & Scope | Tier Eligibility |
+|---|---|---|---|
+| **Google AdSense** (`ca-pub-2859422528584446`) | Google LLC (`pagead2.googlesyndication.com`) | May set cookies (e.g., `__gads`, `__gpi`, `IDE`) for ad delivery, frequency capping, fraud prevention, and personalization (unless opted out). | Anonymous, Free, and Starter tiers; Pro users only see `chat-response` units while AI is actively thinking. |
+| **Monetag** (In-Page Push `12367332`, Vignette `12367346`) | Monetag (`nap5k.com`, `n6wxm.com`) | Delayed script injection (15s / 30s) that may store cookies or local identifiers for ad frequency capping and delivery. | Non-Pro users only (completely disabled and purged upon upgrading to Pro). |
+
 ---
 
 ## 3. How to Manage and Control Cookies
 
 1. **Browser Controls:** You can block, disable, or delete cookies directly through your browser settings (Chrome, Safari, Firefox, Edge).
-2. **Impact of Disabling Cookies:** Because our cookies are strictly functional and security-oriented, blocking essential cookies (`sb-access-token`, `sree_anon_id`) will prevent you from signing in, persisting chat conversations, or accessing paid subscription tiers.
+2. **Ad Personalization Controls:** You can opt out of personalized Google advertising at [https://adssettings.google.com](https://adssettings.google.com). Upgrading to the **Pro** tier disables Monetag scripts and removes persistent display ad slots.
+3. **Impact of Disabling Cookies:** Blocking essential cookies (`sb-*-auth-token`, `sreeai_anon_id`) will prevent you from signing in, persisting chat conversations, or accessing paid subscription tiers.
 
 ---
 

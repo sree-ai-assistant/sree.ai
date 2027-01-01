@@ -1,11 +1,11 @@
 # Database Schema — Complete Reference
 
-> **Last verified:** 2026-09-30 against live Supabase production instance.
+> **Last verified:** 2027-01-01 against live Supabase production instance.
 > **Source of truth:** `full-schema.sql` in this directory (verified against `pg_catalog`).
 
 ## Overview
 
-Database: **Supabase (PostgreSQL)** with Row Level Security (RLS) enabled on **all 19 tables**.
+Database: **Supabase (PostgreSQL)** with Row Level Security (RLS) enabled on **all 20 tables**.
 
 ```mermaid
 erDiagram
@@ -27,6 +27,14 @@ erDiagram
     anonymous_users ||--o{ conversations : "owns (anon)"
     anonymous_users ||--o{ usage_tracking : "tracked"
     ai_models ||--o{ model_error_counters : "tracked (observer)"
+    model_sync_logs {
+        uuid id PK
+        text provider
+        timestamptz run_at
+        text status
+        int total_provider_models
+        int added_count
+    }
 ```
 
 ---
@@ -579,6 +587,38 @@ CREATE TRIGGER on_auth_user_created
 **Automated Triggers on `messages`:**
 - `trg_message_attachment_deletion`: Fires `AFTER DELETE ON messages`, parsing `OLD.metadata->'attachments'` and atomically decrementing `ref_count = GREATEST(0, ref_count - 1)`.
 - `trg_message_attachment_update`: Fires `AFTER UPDATE OF metadata ON messages`, detecting detached URLs and decrementing `ref_count`.
+
+---
+
+### `model_sync_logs`
+
+> Stores one audit row per weekly automated provider model sync run (NVIDIA on Sundays, Google on Tuesdays). Insert-only sync scripts write via `service_role`; `anon` and `authenticated` privileges are fully revoked.
+
+| Column | Type | Default | Nullable | Constraint | Description |
+|--------|------|---------|:--------:|-----------|-------------|
+| `id` | UUID | `gen_random_uuid()` | NO | PK | Log entry ID |
+| `provider` | TEXT | `'nvidia'` | NO | CHECK: `nvidia`, `google` | Model provider synced in this run |
+| `run_at` | TIMESTAMPTZ | `now()` | NO | — | Execution timestamp |
+| `trigger_source` | TEXT | `'github_actions'` | NO | CHECK: `github_actions`, `manual`, `local` | What initiated the run |
+| `dry_run` | BOOLEAN | `false` | NO | — | `true` for preview runs without DB inserts |
+| `status` | TEXT | — | NO | CHECK: `success`, `partial`, `failed` | Outcome status |
+| `total_provider_models` | INTEGER | `0` | NO | — | Total models fetched from provider catalog API |
+| `existing_db_models` | INTEGER | `0` | NO | — | Existing models already present in `ai_models` |
+| `missing_candidates` | INTEGER | `0` | NO | — | Missing candidates evaluated during sync |
+| `added_count` | INTEGER | `0` | NO | — | Number of models newly inserted |
+| `skipped_non_chat_count` | INTEGER | `0` | NO | — | Models excluded as non-chat/unsupported |
+| `skipped_failed_probe_count` | INTEGER | `0` | NO | — | Candidates failing live probe (NVIDIA sync) |
+| `skipped_incomplete_count` | INTEGER | `0` | NO | — | Candidates skipped due to incomplete metadata |
+| `duration_ms` | INTEGER | `0` | NO | — | Run duration in milliseconds |
+| `added_models` | JSONB | `'[]'::jsonb` | NO | — | Details of newly inserted models |
+| `skipped_models` | JSONB | `'[]'::jsonb` | NO | — | Details and reasons for skipped candidates |
+| `error_message` | TEXT | — | YES | — | Redacted fatal error message if failed |
+| `created_at` | TIMESTAMPTZ | `now()` | NO | — | Row creation timestamp |
+
+**Indexes:** `run_at DESC`, `(provider, run_at DESC)`
+
+**RLS & Grants:**
+- RLS enabled; no client policies (`REVOKE ALL ON TABLE public.model_sync_logs FROM anon, authenticated`). Managed strictly by `service_role`.
 
 ---
 

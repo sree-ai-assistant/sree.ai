@@ -1,7 +1,7 @@
 # Privacy Policy — Sree AI
 
 **Effective Date:** August 20, 2026  
-**Last Updated:** October 18, 2026  
+**Last Updated:** January 1, 2027  
 **Application:** Sree AI (accessible via [https://app.sreeai.qzz.io](https://app.sreeai.qzz.io))
 
 ---
@@ -74,11 +74,13 @@ We share necessary data with trusted sub-processors strictly for technical execu
 | **Razorpay Software Private Limited** | Payment Gateway & Subscription Billing | Billing email, transaction amounts, subscription status | India |
 | **Cloudflare Inc. (R2)** | S3-Compatible Media & Document Storage | Uploaded chat attachments, generated AI images/videos | Global |
 | **NVIDIA Corporation (NIM / Parakeet ASR)** | AI Model Inference & Speech-to-Text Transcription | User prompt text & context; transient audio data for Parakeet STT (Transient) | US / Global |
-| **Google Cloud (Gemini / Veo / Live API)** | AI Model, Video & Gemini Live Audio Inference Provider | User prompt text, document content, bidirectional real-time audio streams (Transient) | US / Global |
+| **Google Cloud (Gemini / Omni Flash / Live API)** | AI Model, Video & Gemini Live Audio Inference Provider | User prompt text, document content, bidirectional real-time audio streams (Transient) | US / Global |
 | **Groq Inc.** | High-Speed Inference & Whisper STT | Prompts & Audio data (Transient) | US |
 | **Deepgram Inc.** | Speech-To-Text (STT) Audio Processing | Audio voice stream recordings (Transient) | US |
 | **PostHog Inc.** | Product Analytics & Error Diagnostics | Sanitized interaction telemetry, performance metrics | US / EU |
 | **n8n Automation Engine** | Notification & Webhook Automation | Payment failure alerts, feature request tickets | Self-Hosted / Germany |
+| **Google LLC (Google AdSense)** | Third-Party Advertising Network | Ad-serving cookies/device identifiers, page context, and IP-derived region (anonymous/Free/Starter tiers, and active thinking state only for Pro) | US / Global |
+| **Monetag** | Third-Party Advertising Network | Ad-delivery cookies/local identifiers and standard browser metadata (non-Pro users only; disabled and purged for Pro subscribers) | Global |
 
 > **AI Model Processing & Provider Terms Notice:** 
 > 1. Sree AI does not sell your personal data or user conversations.
@@ -142,10 +144,11 @@ To exercise any of these rights, use the in-app account tools or contact our des
 
 Sree AI uses essential cookies and browser local storage mechanisms strictly for:
 - Authentication session management (`sb-access-token`, `sb-refresh-token`).
-- Anonymous visitor identity tracking (`sree_anon_id`).
+- Anonymous visitor identity tracking (`sreeai_anon_id`).
 - User interface preferences (Dark/Light theme, sidebar collapse state, selected AI models).
+- Third-party advertising delivery on ad-supported experiences via **Google AdSense** (`ca-pub-2859422528584446`) and **Monetag** (non-Pro users only). You may opt out of personalized Google ads via [Google Ad Settings](https://adssettings.google.com) and manage cookies through your browser settings.
 
-You can manage or disable cookies through your browser settings; however, disabling essential cookies may degrade or prevent core authentication and chat capabilities.
+For full details, see our [Cookie Policy](/cookies). You can manage or disable cookies through your browser settings; however, disabling essential cookies may degrade or prevent core authentication and chat capabilities.
 
 ---
 

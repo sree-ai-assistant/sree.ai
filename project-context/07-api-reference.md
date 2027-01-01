@@ -102,7 +102,7 @@ data: [DONE]                                    // Stream complete
 ```json
 {
   "prompt": "A cat playing piano",
-  "model": "veo-3.1-generate",
+  "model": "gemini-omni-1.2-flash", // Legacy veo-3.1-* accepted by middleware but shut down Oct 22, 2026
   "resolution": "720p",
   "aspectRatio": "16:9",
   "durationSeconds": 5,
