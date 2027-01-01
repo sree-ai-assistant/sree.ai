@@ -10,7 +10,7 @@ import ws from 'ws';
 export const GEMINI_MODELS_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_REQUEST_TIMEOUT_MS = 60 * 1000;
 export const DEFAULT_MAX_INSERTS_PER_RUN = 50;
-export const DEFAULT_MAX_OUTPUT_TOKENS_CAP = 32768; // Safe per-request output reservation cap
+export const DEFAULT_MAX_OUTPUT_TOKENS_CAP = 65536; // Safe per-request output reservation cap for Google models
 export const MAX_OUTPUT_CONTEXT_RATIO = 0.25; // Never reserve more than 25% of inputTokenLimit
 export const DEFAULT_GOOGLE_CHAT_MAX_IMAGES = 10;
 

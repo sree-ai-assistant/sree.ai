@@ -25,7 +25,8 @@ describe('syncGoogleModels pure helpers', () => {
 
   it('strips models/ prefix and caps reserved max_tokens safely', () => {
     expect(stripModelPrefix('models/gemini-4-neon')).toBe('gemini-4-neon');
-    expect(computeSafeMaxTokens(1_048_576, 65_536)).toBe(32_768);
+    expect(computeSafeMaxTokens(1_048_576, 65_536)).toBe(65_536);
+    expect(computeSafeMaxTokens(1_048_576, 131_072)).toBe(65_536);
     expect(computeSafeMaxTokens(262_144, 32_768)).toBe(32_768);
     expect(computeSafeMaxTokens(8_192, 8_192)).toBe(2_048);
   });
@@ -143,7 +144,7 @@ describe('syncGoogleModels pure helpers', () => {
       expect(chat.detail.is_video).toBe(false);
       expect(chat.detail.is_new).toBe(true);
       expect(chat.detail.is_fast).toBe(true);
-      expect(chat.detail.max_tokens).toBe(32_768);
+      expect(chat.detail.max_tokens).toBe(65_536);
       expect(chat.detail.img_no_can_process).toBe(DEFAULT_GOOGLE_CHAT_MAX_IMAGES);
     }
 
