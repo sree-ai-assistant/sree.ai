@@ -14,7 +14,7 @@
 ![Razorpay](https://img.shields.io/badge/Razorpay-0C2340?style=for-the-badge&logo=razorpay&logoColor=white)
 ![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 
-[Features](#key-features) • [Architecture](#-system-architecture--engineering-deep-dive) • [Tech Stack](#-tech-stack) • [Quickstart](#-getting-started) • [Database Setup](#️-database--rls-setup) • [API Overview](#-api-endpoints-overview) • [Security](#-security--privacy) • [Legal & Compliance](#-legal--compliance-documentation)
+[Demo](#-product-launch-demo) • [Features](#key-features) • [Architecture](#-system-architecture--engineering-deep-dive) • [Tech Stack](#-tech-stack) • [Quickstart](#-getting-started) • [Database Setup](#️-database--rls-setup) • [API Overview](#-api-endpoints-overview) • [Security](#-security--privacy) • [Legal & Compliance](#-legal--compliance-documentation)
 
 </div>
 
@@ -25,6 +25,20 @@
 **Sree AI** is a full-stack, production-ready AI SaaS platform built for high-throughput AI interactions. It offers seamless multi-provider AI model routing (NVIDIA NIM, Google Gemini, Groq, Deepgram), real-time conversational voice mode, multi-modal file analysis, image/video creation studio, a Bring-Your-Own-Key (BYOK) system with quota discounts, and an end-to-end Razorpay subscription lifecycle.
 
 Designed with a **dual-identity architecture**, users can start chatting immediately without registration, experience progressive conversion nudges (2nd-response banner and 24-hour rate-limited 5th-response auth modal), and enjoy automatic conversation and quota migration upon signing up.
+
+---
+
+## 🎬 Product Launch Demo
+
+<div align="center">
+
+[![Watch the Sree AI 45-Second Launch Demo](frontend/public/sree-ai-launch-demo.jpg)](frontend/public/sree-ai-launch-demo.mp4)
+
+**[▶️ Watch the 45-second launch demo (1080p MP4)](frontend/public/sree-ai-launch-demo.mp4)** · **[Try Sree AI Free (Zero Login Wall)](https://app.sreeai.qzz.io)**
+
+<sub>Showcases live switching across 106+ flagship models (Google Gemini, NVIDIA NIM, Groq), 1-prompt PowerPoint decks with 6 real themes & Presenter Mode (F5), 1-click <code>.pptx</code> export, Gemini Live Voice (550-particle visualizer), FLUX.2 klein & Gemini Omni studio previews, and AES-256-GCM BYOK at 0.2× quota.</sub>
+
+</div>
 
 ---
 

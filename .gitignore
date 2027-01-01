@@ -45,3 +45,5 @@ logs/
 backend/logs/
 *.log
 *.log.gz
+
+launch-video
